@@ -193,6 +193,34 @@ test("session authentication and refresh integration", { skip: process.env.CHAT_
       assert.equal((await request(`/auth/sessions/${currentId}`, current, { method: "DELETE" })).status, 200);
       assert.equal((await request("/auth/me", current, { method: "GET" })).status, 401);
     });
+    await t.test("password changes validate input, retain current session and revoke other sessions atomically", async () => {
+      const current = await createSession(userId);
+      const other = await createSession(userId);
+      const previousHash = (await User.findById(userId)).passwordHash;
+      const body = { currentPassword: "test-password-123", newPassword: "changed-password-456", confirmPassword: "changed-password-456" };
+      assert.equal((await request("/auth/change-password", null, { body })).status, 401);
+      assert.equal((await request("/auth/change-password", current, { body, origin: "https://evil.example" })).status, 403);
+      for (const invalid of [
+        { currentPassword: "wrong-password" }, { confirmPassword: "mismatch" },
+        { newPassword: "short", confirmPassword: "short" },
+        { newPassword: body.currentPassword, confirmPassword: body.currentPassword },
+        { newPassword: "é".repeat(37), confirmPassword: "é".repeat(37) },
+        { newPassword: { value: "not a string" } },
+      ]) assert.equal((await request("/auth/change-password", current, { body: { ...body, ...invalid } })).status, 400);
+      assert.equal((await User.findById(userId)).passwordHash, previousHash);
+      assert.equal((await request("/auth/me", other, { method: "GET" })).status, 200);
+      const client = await socket(other);
+      const closed = receive(client, "disconnect");
+      assert.equal((await request("/auth/change-password", current, { body })).status, 200);
+      await closed;
+      assert.equal((await request("/auth/me", other, { method: "GET" })).status, 401);
+      assert.equal((await request("/auth/refresh", other)).status, 401);
+      assert.equal((await request("/auth/me", current, { method: "GET" })).status, 200);
+      assert.equal((await request("/auth/refresh", current)).status, 200);
+      assert.equal((await request("/auth/login", null, { body: { email: "token@example.test", password: body.currentPassword } })).status, 401);
+      assert.equal((await request("/auth/login", null, { body: { email: "token@example.test", password: body.newPassword } })).status, 200);
+      await assert.rejects(createSession(userId, "", previousHash), { code: "INVALID_CREDENTIALS" });
+    });
     await t.test("expired sessions cannot refresh even before TTL cleanup", async () => {
       const pair = await createSession(userId);
       const decoded = verifyToken(pair.accessToken);

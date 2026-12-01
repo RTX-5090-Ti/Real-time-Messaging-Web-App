@@ -4,9 +4,10 @@ import ProfileModal from "./ProfileModal.jsx";
 import SecuritySettings from "./SecuritySettings.jsx";
 
 const sections = [
-  { id: "theme", label: "Theme" },
-  { id: "profile", label: "Profile" },
   { id: "security", label: "Đăng nhập và bảo mật" },
+  { id: "profile", label: "Profile" },
+  { id: "theme", label: "Giao diện" },
+  { id: "chat", label: "Tuỳ chỉnh trò chuyện" },
 ];
 const themes = [
   { id: "light", label: "Light", description: "Sáng và rõ ràng" },
@@ -52,7 +53,7 @@ export default function SettingsModal({ onClose, themeMode, setThemeMode, me, se
           <section aria-label={current.label} className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-7">
             <h3 className="text-lg font-semibold">{current.label}</h3>
             <div className="h-6" aria-hidden="true" />
-            {section === "theme" ? <fieldset><legend className="mb-3 text-sm font-medium">Giao diện</legend>
+            {section === "theme" ? <fieldset><legend className="sr-only">Chế độ hiển thị</legend>
               <div className="grid gap-3 lg:grid-cols-3">{themes.map(mode => <label key={mode.id} className={`relative cursor-pointer rounded-2xl border-2 p-3 transition ${themeMode === mode.id ? "border-violet-500 bg-violet-50/50 dark:bg-violet-500/10" : "border-zinc-200 hover:border-violet-300 dark:border-zinc-700"}`}>
                 <input type="radio" name="settings-theme" value={mode.id} checked={themeMode === mode.id} onChange={() => setThemeMode(mode.id)} className="absolute right-3 top-3 size-4 accent-violet-600" />
                 <div aria-hidden="true" className={`mb-4 mt-5 flex h-20 gap-2 overflow-hidden rounded-lg border p-2 ${mode.id === "dark" ? "border-zinc-700 bg-zinc-900" : mode.id === "system" ? "border-zinc-300 bg-gradient-to-r from-white from-50% to-zinc-900 to-50%" : "border-zinc-200 bg-white"}`}>
@@ -61,7 +62,9 @@ export default function SettingsModal({ onClose, themeMode, setThemeMode, me, se
                 <span className="block text-sm font-semibold">{mode.label}</span><span className="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{mode.description}</span>
               </label>)}</div>
               <p className="mt-5 text-xs text-zinc-500 dark:text-zinc-400">Thay đổi được áp dụng ngay và lưu trên trình duyệt này.</p>
-            </fieldset> : section === "profile" ? <ProfileModal open embedded me={me} setMe={setMe} /> : <SecuritySettings />}
+            </fieldset> : section === "profile" ? <ProfileModal open embedded me={me} setMe={setMe} /> : section === "security" ? <SecuritySettings /> : (
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">Tính năng này đang được phát triển.</p>
+            )}
           </section>
         </div>
       </div>

@@ -31,9 +31,15 @@ function credentials(session, raw) {
     refreshToken: raw, accessMaxAge: seconds * 1000, refreshMaxAge: Math.max(0, session.expiresAt - Date.now()) };
 }
 
-export async function createSession(userId, userAgent = "") {
+export async function createSession(userId, userAgent = "", expectedPasswordHash) {
   const raw = secret();
   const session = await mongoose.connection.transaction(async transaction => {
+    // Serialize login with password changes: an old password cannot create a late session.
+    if (expectedPasswordHash) {
+      const result = await User.updateOne({ _id: userId, passwordHash: expectedPasswordHash },
+        { $set: { updatedAt: new Date() } }, { session: transaction });
+      if (!result.matchedCount) throw authError("INVALID_CREDENTIALS");
+    }
     const [session] = await AuthSession.create([{ userId, device: describeDevice(userAgent), expiresAt: new Date(Date.now() + 7 * 86400000) }], { session: transaction });
     await RefreshToken.create([{ sessionId: session._id, tokenHash: hash(raw), expiresAt: session.expiresAt }], { session: transaction });
     return session;

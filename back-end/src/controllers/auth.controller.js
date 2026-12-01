@@ -25,7 +25,7 @@ export async function register(req, res) {
   const user = await User.create({ name, email, passwordHash });
 
   await revokeFromCookies(req.cookies?.[accessCookieName()], req.cookies?.[refreshCookieName()]);
-  setAuthCookies(res, await createSession(user._id, req.get("user-agent")));
+  setAuthCookies(res, await createSession(user._id, req.get("user-agent"), user.passwordHash));
 
   return res
     .status(201)
@@ -44,7 +44,7 @@ export async function login(req, res) {
   if (!ok) return res.status(401).json({ message: "Sai email hoặc password" });
 
   await revokeFromCookies(req.cookies?.[accessCookieName()], req.cookies?.[refreshCookieName()]);
-  setAuthCookies(res, await createSession(user._id, req.get("user-agent")));
+  setAuthCookies(res, await createSession(user._id, req.get("user-agent"), user.passwordHash));
 
   return res.json({ message: "Login thành công", user: safeUser(user) });
 }
@@ -75,6 +75,32 @@ export async function listSessions(req, res) {
     device: session.device || null, createdAt: session.createdAt,
     lastUsedAt: session.lastUsedAt, expiresAt: session.expiresAt,
   })).sort((a, b) => Number(b.current) - Number(a.current)) });
+}
+
+export async function changePassword(req, res) {
+  const { currentPassword, newPassword } = req.body;
+  const user = await User.findById(req.user.id);
+  const invalidPassword = () => Object.assign(new Error("Mật khẩu hiện tại không đúng hoặc đã được thay đổi."), { status: 400 });
+  if (!user || !await bcrypt.compare(currentPassword, user.passwordHash)) throw invalidPassword();
+  if (await bcrypt.compare(newPassword, user.passwordHash))
+    return res.status(400).json({ message: "Mật khẩu mới phải khác mật khẩu hiện tại." });
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  const revoked = await mongoose.connection.transaction(async transaction => {
+    const now = new Date();
+    const changed = await User.updateOne({ _id: user._id, passwordHash: user.passwordHash },
+      { $set: { passwordHash } }, { session: transaction });
+    if (!changed.matchedCount) throw invalidPassword();
+    const current = await AuthSession.updateOne({ _id: req.auth.sid, userId: user._id,
+      revokedAt: null, expiresAt: { $gt: now } }, { $set: { lastUsedAt: now } }, { session: transaction });
+    if (!current.matchedCount) throw Object.assign(new Error("SESSION_REVOKED"), { status: 401, code: "SESSION_REVOKED" });
+    const filter = { userId: user._id, _id: { $ne: req.auth.sid }, revokedAt: null };
+    const others = await AuthSession.find(filter).select("_id").session(transaction).lean();
+    await AuthSession.updateMany(filter, { $set: { revokedAt: now } }, { session: transaction });
+    return others;
+  });
+  revoked.forEach(session => disconnectSession(session._id));
+  res.set("Cache-Control", "no-store");
+  return res.json({ ok: true });
 }
 
 export async function revokeOtherSessions(req, res) {
