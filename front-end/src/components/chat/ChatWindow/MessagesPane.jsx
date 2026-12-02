@@ -46,7 +46,7 @@ export default function MessagesPane({
     <div
       ref={listRef}
       onScroll={handleScroll}
-      className="relative flex-1 p-6 space-y-5 overflow-x-hidden overflow-y-auto bg-zinc-50 dark:bg-zinc-900"
+      className="chat-message-pane relative flex-1 p-6 space-y-5 overflow-x-hidden overflow-y-auto bg-zinc-50 dark:bg-zinc-900"
     >
       {chat && (hasMore || loadingMore) ? (
         <div className="py-2 text-xs text-center text-zinc-500 dark:text-zinc-400">

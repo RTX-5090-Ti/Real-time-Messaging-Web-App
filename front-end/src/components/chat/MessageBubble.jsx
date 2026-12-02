@@ -43,8 +43,8 @@ export function MessageBubble({
   const bubbleClass = [
     "rounded-2xl px-4 py-3 ring-1 break-words",
     mine
-      ? "bg-violet-600 text-white ring-violet-300 dark:ring-violet-400/40"
-      : "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 ring-zinc-200 dark:ring-zinc-700",
+      ? "chat-bubble-outgoing bg-violet-600 text-white ring-violet-300 dark:ring-violet-400/40"
+      : "chat-bubble-incoming bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 ring-zinc-200 dark:ring-zinc-700",
     isSearchMatch ? "ring-2 ring-yellow-500 shadow-sm" : "",
     isSearchHit ? "ring-2 ring-yellow-500 shadow-sm" : "",
   ].join(" ");
@@ -132,7 +132,7 @@ export function MessageBubble({
                   {msg.name}
                 </div>
               ) : null}
-              <div className={bubbleClass}>
+              <div className={bubbleClass} data-search-match={isSearchMatch || isSearchHit || undefined}>
                 {msg?.pinned ? (
                   <div
                     className={[

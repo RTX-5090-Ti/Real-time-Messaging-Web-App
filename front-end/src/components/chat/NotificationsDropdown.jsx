@@ -1,19 +1,7 @@
 import { useMemo, useState } from "react";
+import { avatarFromName } from "../../utils/chatUi.js";
 
 const STEP = 6; // 5-8 tuỳ mày
-
-function initials(name = "") {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const a = parts[0]?.[0] ?? "?";
-  const b = parts.length > 1 ? parts[parts.length - 1][0] : "";
-  return (a + b).toUpperCase();
-}
-
-function avatarFromNameLocal(name) {
-  const text = initials(name || "User");
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' rx='32' fill='%23e9d5ff'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui' font-size='26' fill='%236b21a8'>${text}</text></svg>`;
-  return encodeURIComponent(svg);
-}
 
 function isSelfType(t) {
   return (
@@ -54,7 +42,7 @@ export default function NotificationsDropdown({
 
   return (
     <div className="absolute right-0 top-[48px] z-[60] w-[360px] max-w-[86vw]">
-      <div className="overflow-hidden bg-white shadow-xl rounded-2xl ring-1 ring-black/10">
+      <div className="chat-appearance-panel overflow-hidden bg-white shadow-xl rounded-2xl ring-1 ring-black/10">
         <div className="flex items-center justify-between h-12 px-4 border-b border-zinc-200">
           <div className="font-semibold text-zinc-900">Notifications</div>
           <button
@@ -86,7 +74,7 @@ export default function NotificationsDropdown({
                 const avatar =
                   actor?.avatarUrl ||
                   actor?.avatar ||
-                  `data:image/svg+xml,${avatarFromNameLocal(name)}`;
+                  avatarFromName(name);
 
                 const reqId = n.requestId || n.id;
 

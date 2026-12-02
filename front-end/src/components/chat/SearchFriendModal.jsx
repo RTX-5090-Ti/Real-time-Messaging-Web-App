@@ -147,7 +147,7 @@ export default function SearchFriendModal({
       <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
 
       {/* modal */}
-      <div className="relative w-[520px] max-w-[92vw] rounded-3xl bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden">
+      <div className="chat-appearance-panel relative w-[520px] max-w-[92vw] rounded-3xl bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden">
         <div className="flex items-center justify-between px-5 border-b h-14 border-zinc-200">
           <div className="font-semibold text-zinc-900">{title}</div>
 

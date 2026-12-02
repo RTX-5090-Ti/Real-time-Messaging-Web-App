@@ -205,7 +205,7 @@ export default function ChatWindow({
   };
 
   return (
-    <main className="flex flex-col flex-1 min-w-0 bg-zinc-50 dark:bg-zinc-950">
+    <main className="chat-main flex flex-col flex-1 min-w-0 bg-zinc-50 dark:bg-zinc-950">
       <ChatWindowHeader
         title={title}
         subtitle={subtitle}
@@ -226,7 +226,7 @@ export default function ChatWindow({
       />
 
       {chat && pinnedMessages.length > 0 && (
-        <div className="px-4 py-2 bg-white border-b dark:bg-zinc-950 shrink-0 border-zinc-200 dark:border-zinc-800">
+        <div className="chat-pinned-bar px-4 py-2 bg-white border-b dark:bg-zinc-950 shrink-0 border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center min-w-0 gap-2">
             <span className="text-zinc-500">📌</span>
 
@@ -243,7 +243,7 @@ export default function ChatWindow({
             {pinnedMessages.length > 1 && (
               <button
                 type="button"
-                className="ml-auto text-sm font-medium cursor-pointer text-violet-700 dark:text-violet-300 hover:underline"
+                className="chat-pinned-link ml-auto text-sm font-medium cursor-pointer text-violet-700 dark:text-violet-300 hover:underline"
                 onClick={() => setPinnedOpen(true)}
                 title="Xem tất cả tin đã ghim"
               >
@@ -259,7 +259,7 @@ export default function ChatWindow({
               onMouseDown={() => setPinnedOpen(false)}
             >
               <div
-                className="w-full max-w-md overflow-hidden bg-white shadow-xl dark:bg-zinc-950 rounded-2xl ring-1 ring-black/5 dark:ring-zinc-800"
+                className="chat-appearance-panel w-full max-w-md overflow-hidden bg-white shadow-xl dark:bg-zinc-950 rounded-2xl ring-1 ring-black/5 dark:ring-zinc-800"
                 onMouseDown={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"

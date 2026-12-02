@@ -90,7 +90,7 @@ export default function UserProfileModal({
       />
 
       <div className="absolute inset-0 grid p-4 place-items-center">
-        <div className="w-full max-w-[520px] rounded-2xl overflow-hidden bg-white text-zinc-900 shadow-2xl ring-1 ring-zinc-200">
+        <div className="chat-appearance-panel w-full max-w-[520px] rounded-2xl overflow-hidden bg-white text-zinc-900 shadow-2xl ring-1 ring-zinc-200">
           <div className="flex items-center justify-between px-4 py-3 border-b bg-white/95 border-zinc-200">
             <div className="font-semibold">Account information</div>
 

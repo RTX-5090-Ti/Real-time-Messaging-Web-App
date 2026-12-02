@@ -24,7 +24,7 @@ export default function ChatWindowHeader({
   return (
     <div
       className={[
-        "border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950",
+        "chat-header border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950",
         "px-3 sm:px-5 py-2 sm:py-0",
         "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2",
         "sm:h-16",
@@ -111,7 +111,7 @@ export default function ChatWindowHeader({
         {isSearchOpen && chat ? (
           <div
             className={[
-              "bg-white dark:bg-zinc-950 overflow-hidden",
+              "chat-search-panel bg-white dark:bg-zinc-950 overflow-hidden",
               "transition-[max-height,opacity,transform] duration-200 ease-out",
               isSearchOpen
                 ? "max-h-24 opacity-100 translate-y-0"
@@ -124,7 +124,7 @@ export default function ChatWindowHeader({
                 ref={searchInputRef}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search within a conversation"
-                className="h-10 px-3 text-sm border outline-none w-full sm:w-[260px] rounded-xl border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:ring-2 focus:ring-violet-200"
+                className="chat-search-input h-10 px-3 text-sm border outline-none w-full sm:w-[260px] rounded-xl border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:ring-2 focus:ring-violet-200"
                 autoFocus
               />
 

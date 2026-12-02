@@ -47,9 +47,9 @@ function ChatItem({
     <button
       onClick={() => onSelectChat(c.id)}
       className={[
-        "group relative w-full text-left rounded-2xl p-3 flex gap-3 items-center transition cursor-pointer",
+        "chat-conversation-row group relative w-full text-left rounded-2xl p-3 flex gap-3 items-center transition cursor-pointer",
         active
-          ? "bg-violet-50 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:ring-violet-500/30"
+          ? "chat-conversation-selected bg-violet-50 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:ring-violet-500/30"
           : "hover:bg-zinc-50 dark:hover:bg-zinc-900/60",
       ].join(" ")}
       type="button"
@@ -83,7 +83,7 @@ function ChatItem({
       </div>
 
       {c.unread > 0 ? (
-        <span className="inline-flex items-center justify-center h-6 px-2 text-xs font-bold text-white bg-orange-500 rounded-full min-w-6">
+        <span className="chat-unread inline-flex items-center justify-center h-6 px-2 text-xs font-bold text-white bg-orange-500 rounded-full min-w-6">
           {c.unread}
         </span>
       ) : (
@@ -93,7 +93,7 @@ function ChatItem({
       {/* Nút 3 chấm */}
       <div
         ref={btnRef}
-        className="absolute items-center justify-center hidden w-8 h-8 transition scale-90 -translate-y-1/2 rounded-full opacity-0 right-3 top-1/2 group-hover:flex group-hover:opacity-100 group-hover:scale-100 group-hover:bg-violet-100/60 dark:group-hover:bg-white/10 hover:bg-violet-200 dark:hover:bg-white/15 active:bg-violet-300"
+        className="chat-menu-trigger absolute items-center justify-center hidden w-8 h-8 transition scale-90 -translate-y-1/2 rounded-full opacity-0 right-3 top-1/2 group-hover:flex group-hover:opacity-100 group-hover:scale-100 group-hover:bg-violet-100/60 dark:group-hover:bg-white/10 hover:bg-violet-200 dark:hover:bg-white/15 active:bg-violet-300"
         onClick={toggleMenu}
       >
         <svg
@@ -113,7 +113,7 @@ function ChatItem({
         ref={menuRef}
         onClick={(e) => e.stopPropagation()}
         className={[
-          "absolute right-3 top-1/2 translate-y-3 z-30",
+          "chat-conversation-menu absolute right-3 top-1/2 translate-y-3 z-30",
           "w-52 rounded-xl bg-white dark:bg-zinc-900 shadow-lg ring-1 ring-black/5 dark:ring-zinc-700 overflow-hidden",
           "origin-top-right transition-all duration-150",
           menuOpen
@@ -233,11 +233,12 @@ function NavButton({ active, label, badge, onClick, children }) {
   );
 }
 
-function IconBtn({ onClick, title, children, badge = 0 }) {
+function IconBtn({ onClick, title, children, badge = 0, expanded }) {
   return (
     <button
       onClick={onClick}
-      className="relative grid transition bg-white border cursor-pointer w-9 h-9 rounded-xl border-zinc-200 hover:bg-zinc-50 place-items-center"
+      className="chat-sidebar-action relative grid transition bg-white border cursor-pointer w-9 h-9 rounded-xl border-zinc-200 hover:bg-zinc-50 place-items-center"
+      aria-expanded={expanded}
       title={title}
       type="button"
     >
@@ -263,6 +264,7 @@ function IconBtn({ onClick, title, children, badge = 0 }) {
   };
 
 export default function Sidebar({
+  appearancePreset, displayPreset, onPreviewPreset, onApplyPreset,
   me,
   setMe,
   chats,
@@ -403,9 +405,9 @@ export default function Sidebar({
   }, [notificationsOpen, onCloseNotifications]);
 
   return (
-    <aside className="w-full h-full min-h-0 md:w-[400px] md:shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex">
+    <aside className="chat-sidebar w-full h-full min-h-0 md:w-[400px] md:shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex">
       {/* LEFT NAV */}
-      <div className="w-16 sm:w-[92px] bg-zinc-900 text-white flex flex-col items-center py-4 gap-3">
+      <div className="chat-navigation w-16 sm:w-[92px] bg-zinc-900 text-white flex flex-col items-center py-4 gap-3">
         {/* Nút nhấn avatar view Profile */}
 
         <button
@@ -513,7 +515,7 @@ export default function Sidebar({
 
       {/* RIGHT PANEL */}
       <div className="flex flex-col flex-1 min-w-0 min-h-0">
-        <div className="flex items-center justify-between h-16 px-4 bg-white border-b dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800">
+        <div className="chat-sidebar-header flex items-center justify-between h-16 px-4 bg-white border-b dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800">
           <div className="min-w-0">
             <p className="font-semibold truncate text-zinc-900 dark:text-zinc-100">
               {tab === "chats" ? "Chats" : "Friends"}
@@ -576,6 +578,7 @@ export default function Sidebar({
               <IconBtn
                 onClick={onToggleNotifications}
                 title="Notifications"
+                expanded={notificationsOpen}
                 badge={notificationsCount}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -609,7 +612,7 @@ export default function Sidebar({
         </div>
 
         {/* SEARCH BAR */}
-        <div className="px-4 py-2 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="chat-appearance-panel chat-sidebar-search px-4 py-2 border-b border-zinc-200 dark:border-zinc-800">
           {tab === "chats" ? (
             <div className="relative">
               <input
@@ -681,7 +684,7 @@ export default function Sidebar({
                 filteredFriends.map((f) => (
                   <div
                     key={f.id}
-                    className="flex items-center w-full gap-3 p-3 transition cursor-pointer rounded-2xl hover:bg-zinc-50"
+                    className="chat-appearance-panel chat-friend-row flex items-center w-full gap-3 p-3 transition cursor-pointer rounded-2xl hover:bg-zinc-50"
                     role="button"
                     tabIndex={0}
                     title="Open chat"
@@ -733,7 +736,7 @@ export default function Sidebar({
           )}
         </div>
       </div>
-      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} themeMode={themeMode} setThemeMode={setThemeMode} me={me} setMe={setMe} />}
+      {settingsOpen && <SettingsModal displayPreset={displayPreset} appearancePreset={appearancePreset} onPreviewPreset={onPreviewPreset} onApplyPreset={onApplyPreset} onClose={() => setSettingsOpen(false)} themeMode={themeMode} setThemeMode={setThemeMode} me={me} setMe={setMe} />}
     </aside>
   );
 }

@@ -170,7 +170,7 @@ export function MessageActionBar({
   );
 
   return (
-    <div className={actionBarClass}>
+    <div className={`chat-appearance-panel chat-message-actions ${actionBarClass}`}>
       {/* bên trái (not mine): Reply -> React -> More */}
       {!mine ? (
         <>

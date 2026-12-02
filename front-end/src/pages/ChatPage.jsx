@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/chat/Sidebar.jsx";
+import { appearanceBoundary } from "../appearance/catalog.js";
+import "../components/chat/chatAppearance.css";
 import ChatWindow from "../components/chat/ChatWindow.jsx";
 import GroupInfo from "../components/chat/GroupInfo.jsx";
 import SearchFriendModal from "../components/chat/SearchFriendModal.jsx";
@@ -29,6 +31,8 @@ import UserProfileModal from "../components/chat/UserProfileModal.jsx";
 import CreateGroupModal from "../components/chat/CreateGroupModal.jsx";
 
 export default function ChatPage() {
+  const [appearancePreset, setAppearancePreset] = useState("violet");
+  const [previewPreset, setPreviewPreset] = useState(null);
   const [reportToastVersion, setReportToastVersion] = useState(0);
   const navigate = useNavigate();
   useEffect(() => {
@@ -1072,7 +1076,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="w-full h-[100svh] p-0 sm:p-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc]">
+    <div {...appearanceBoundary(previewPreset || appearancePreset)} className="chat-app-shell w-full h-[100svh] p-0 sm:p-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc]">
       {reportToastVersion > 0 && <FeatureToast key={reportToastVersion} />}
       <div className="h-full w-full sm:rounded-[28px] overflow-hidden sm:shadow-xl bg-white flex min-h-0">
         {/* Sidebar */}
@@ -1083,6 +1087,10 @@ export default function ChatPage() {
           ].join(" ")}
         >
           <Sidebar
+            appearancePreset={appearancePreset}
+            displayPreset={previewPreset || appearancePreset}
+            onPreviewPreset={setPreviewPreset}
+            onApplyPreset={setAppearancePreset}
             setMe={setMe}
             me={me}
             chats={chats}
@@ -1294,7 +1302,7 @@ export default function ChatPage() {
             onMouseDown={closeRecallModal}
           >
             <div
-              className="w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
+              className="chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
               onMouseDown={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
@@ -1335,7 +1343,7 @@ export default function ChatPage() {
             onMouseDown={closeEditModal}
           >
             <div
-              className="w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
+              className="chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
               onMouseDown={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
@@ -1388,7 +1396,7 @@ export default function ChatPage() {
             onMouseDown={closeDeleteModal} // click ra ngoài là đóng
           >
             <div
-              className="w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
+              className="chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
               onMouseDown={(e) => e.stopPropagation()} // click trong box không đóng
               role="dialog"
               aria-modal="true"

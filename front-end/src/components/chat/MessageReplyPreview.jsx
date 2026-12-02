@@ -7,7 +7,7 @@ export function MessageReplyPreview({ mine, replyTo, replyId, onJumpTo }) {
       type="button"
       onClick={() => onJumpTo?.(replyId)}
       className={[
-        "mb-2 w-full text-left rounded-xl px-3 py-2 ring-1",
+        "chat-reply-preview mb-2 w-full text-left rounded-xl px-3 py-2 ring-1",
         mine
           ? "bg-white/10 ring-white/20"
           : "bg-zinc-50 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700",

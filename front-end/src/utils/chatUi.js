@@ -8,7 +8,7 @@ export function initials(name = "") {
 }
 
 export function avatarFromName(name = "User") {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" data-avatar="chat-initials-avatar" width="64" height="64">
     <rect width="64" height="64" rx="32" fill="#e9d5ff"/>
     <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
       font-family="system-ui" font-size="26" fill="#6b21a8">

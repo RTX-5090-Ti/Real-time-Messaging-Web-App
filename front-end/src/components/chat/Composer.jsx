@@ -140,7 +140,7 @@ export default function Composer({
   }, [emojiOpen]);
 
   return (
-    <div className="p-3 bg-white border-t dark:bg-zinc-950 sm:p-4 border-zinc-200 dark:border-zinc-800">
+    <div className="chat-composer p-3 bg-white border-t dark:bg-zinc-950 sm:p-4 border-zinc-200 dark:border-zinc-800">
       <div className="flex items-end gap-3">
         {/* Attach */}
         <div ref={attachWrapRef} className="relative">
@@ -167,7 +167,7 @@ export default function Composer({
               "grid text-white transition rounded-full h-11 w-11 place-items-center active:scale-95",
               !chat || sending
                 ? "bg-zinc-200 text-zinc-500 cursor-not-allowed"
-                : "bg-violet-600 text-white hover:bg-violet-700 cursor-pointer",
+                : "chat-composer-primary bg-violet-600 text-white hover:bg-violet-700 cursor-pointer",
             ].join(" ")}
           >
             <svg
@@ -195,7 +195,7 @@ export default function Composer({
           <div
             role="menu"
             className={[
-              "absolute bottom-full left-0 mb-2 w-56 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg p-2",
+              "chat-attach-menu absolute bottom-full left-0 mb-2 w-56 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg p-2",
               "origin-bottom-left transition-all duration-200 ease-out",
               attachOpen
                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
@@ -250,7 +250,7 @@ export default function Composer({
           {/* GIF Picker Panel */}
           <div
             className={[
-              "absolute bottom-full left-0 mb-2 w-[92vw] w-[360px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden",
+              "chat-appearance-panel absolute bottom-full left-0 mb-2 w-[92vw] w-[360px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden",
               "origin-bottom-left transition-all duration-200 ease-out",
               gifOpen
                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
@@ -343,7 +343,7 @@ export default function Composer({
           {/* Sticker Picker Panel */}
           <div
             className={[
-              "absolute bottom-full left-0 mb-2 w-[92vw] w-[320px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden",
+              "chat-appearance-panel absolute bottom-full left-0 mb-2 w-[92vw] w-[320px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden",
               "origin-bottom-left transition-all duration-200 ease-out",
               stickerOpen
                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
@@ -392,7 +392,7 @@ export default function Composer({
         </div>
 
         {/* Text + pending preview */}
-        <div className="flex-1 px-4 py-3 bg-white border dark:bg-zinc-950 rounded-2xl border-zinc-200 dark:border-zinc-700">
+        <div className="chat-input-box flex-1 px-4 py-3 bg-white border dark:bg-zinc-950 rounded-2xl border-zinc-200 dark:border-zinc-700">
           {pending.length ? (
             <div className="flex gap-2 pt-3 pb-2 pr-1 pr-3 overflow-x-auto overflow-y-visible">
               {pending.map((p) => {
@@ -518,7 +518,7 @@ export default function Composer({
               disabled={!chat || sending}
               title="Emoji"
               className={[
-                "grid w-9 h-9 rounded-xl place-items-center transition active:scale-95",
+                "chat-emoji-button grid w-9 h-9 rounded-xl place-items-center transition active:scale-95",
                 !chat || sending
                   ? "text-zinc-400 cursor-not-allowed"
                   : "text-violet-600 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-500/10 cursor-pointer",
@@ -566,7 +566,7 @@ export default function Composer({
               <div
                 ref={emojiBoxRef}
                 className={[
-                  "absolute right-0 bottom-[calc(100%+10px)] z-[80]",
+                  "chat-appearance-panel absolute right-0 bottom-[calc(100%+10px)] z-[80]",
                   "rounded-2xl overflow-hidden",
                   "shadow-xl ring-1 ring-zinc-200 dark:ring-zinc-700 bg-white dark:bg-zinc-950",
                 ].join(" ")}
@@ -598,7 +598,7 @@ export default function Composer({
             "grid h-11 w-11 rounded-xl place-items-center transition",
             !canSend
               ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-300 cursor-not-allowed"
-              : "bg-violet-600 text-white hover:bg-violet-700 cursor-pointer",
+              : "chat-composer-primary bg-violet-600 text-white hover:bg-violet-700 cursor-pointer",
           ].join(" ")}
           title={sending ? "Sending..." : "Send"}
         >

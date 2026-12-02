@@ -1,0 +1,211 @@
+/* Mode-independent component styles. Color values live in appearance/catalog.js. */
+[data-appearance] {
+  --appearance-panel: var(--appearance-light-panel);
+  --appearance-inset: var(--appearance-light-inset);
+  --appearance-soft: var(--appearance-light-soft);
+  --appearance-hover: var(--appearance-light-hover);
+  --appearance-border: var(--appearance-light-border);
+  --appearance-text: var(--appearance-light-text);
+  --appearance-muted: var(--appearance-light-muted);
+  --appearance-accent-text: var(--appearance-light-accent-text);
+  --appearance-accent: var(--appearance-light-accent);
+  --appearance-accent-hover: var(--appearance-light-accent-hover);
+  --appearance-on-accent: var(--appearance-light-on-accent);
+  --appearance-focus: var(--appearance-light-focus);
+  --appearance-focus-ring: var(--appearance-light-focus-ring);
+  --appearance-focus-shadow: var(--appearance-light-focus-shadow);
+  --appearance-strong-border: var(--appearance-light-strong-border);
+  --appearance-navigation: var(--appearance-light-navigation);
+  --appearance-canvas: var(--appearance-light-canvas);
+  --appearance-input: var(--appearance-light-input);
+  --appearance-incoming: var(--appearance-light-incoming);
+  --appearance-outgoing: var(--appearance-light-outgoing);
+  --appearance-outgoing-text: var(--appearance-light-outgoing-text);
+  --appearance-outgoing-ring: var(--appearance-light-outgoing-ring);
+  --appearance-outgoing-detail: var(--appearance-light-outgoing-detail);
+  --appearance-preview-soft: var(--appearance-light-preview-soft);
+  --appearance-preview-medium: var(--appearance-light-preview-medium);
+  --appearance-preview-accent: var(--appearance-light-preview-accent);
+  --appearance-app-background: var(--appearance-light-app-background);
+  --appearance-avatar-filter: var(--appearance-light-avatar-filter);
+}
+.dark [data-appearance] {
+  --appearance-panel: var(--appearance-dark-panel);
+  --appearance-inset: var(--appearance-dark-inset);
+  --appearance-soft: var(--appearance-dark-soft);
+  --appearance-hover: var(--appearance-dark-hover);
+  --appearance-border: var(--appearance-dark-border);
+  --appearance-text: var(--appearance-dark-text);
+  --appearance-muted: var(--appearance-dark-muted);
+  --appearance-accent-text: var(--appearance-dark-accent-text);
+  --appearance-accent: var(--appearance-dark-accent);
+  --appearance-accent-hover: var(--appearance-dark-accent-hover);
+  --appearance-on-accent: var(--appearance-dark-on-accent);
+  --appearance-focus: var(--appearance-dark-focus);
+  --appearance-focus-ring: var(--appearance-dark-focus-ring);
+  --appearance-focus-shadow: var(--appearance-dark-focus-shadow);
+  --appearance-strong-border: var(--appearance-dark-strong-border);
+  --appearance-navigation: var(--appearance-dark-navigation);
+  --appearance-canvas: var(--appearance-dark-canvas);
+  --appearance-input: var(--appearance-dark-input);
+  --appearance-incoming: var(--appearance-dark-incoming);
+  --appearance-outgoing: var(--appearance-dark-outgoing);
+  --appearance-outgoing-text: var(--appearance-dark-outgoing-text);
+  --appearance-outgoing-ring: var(--appearance-dark-outgoing-ring);
+  --appearance-outgoing-detail: var(--appearance-dark-outgoing-detail);
+  --appearance-preview-soft: var(--appearance-dark-preview-soft);
+  --appearance-preview-medium: var(--appearance-dark-preview-medium);
+  --appearance-preview-accent: var(--appearance-dark-preview-accent);
+  --appearance-app-background: var(--appearance-dark-app-background);
+  --appearance-avatar-filter: var(--appearance-dark-avatar-filter);
+}
+/* Scoped to chat surfaces and explicitly opted-in menus/dialogs, including Settings. */
+[data-appearance] .chat-bubble-outgoing:not([data-search-match="true"]) { --tw-ring-color: var(--appearance-outgoing-ring); }
+.dark [data-appearance] .chat-bubble-outgoing:not([data-search-match="true"]) { --tw-ring-color: var(--appearance-outgoing-ring); }
+[data-appearance] .chat-bubble-outgoing .text-violet-200 { color: var(--appearance-outgoing-detail); }
+[data-appearance] .chat-header button[aria-pressed="true"] { background-color: var(--appearance-soft); }
+[data-appearance] .chat-appearance-panel.chat-message-actions { background-color: transparent; }
+[data-appearance] .chat-bubble-incoming .chat-reply-preview,
+[data-appearance] .chat-reaction-summary.bg-zinc-50 { background-color: var(--appearance-soft); color: var(--appearance-text); --tw-ring-color: var(--appearance-border); }
+/* Recolor only app-generated initials; uploaded images never receive this filter.
+   Scoped styling also updates avatars already loaded in memory during preview. */
+[data-appearance] img[src^="data:image/svg+xml,"][src*="chat-initials-avatar"] {
+  filter: var(--appearance-avatar-filter);
+}
+[data-appearance] .appearance-static-preview [class~="bg-violet-400/30"] { background-color: var(--appearance-preview-soft); }
+[data-appearance] .appearance-static-preview [class~="bg-violet-400/50"] { background-color: var(--appearance-preview-medium); }
+[data-appearance] .appearance-static-preview .bg-violet-500 { background-color: var(--appearance-preview-accent); }
+.chat-app-shell[data-appearance] {
+  background: var(--appearance-app-background);
+}
+[data-appearance] .chat-navigation { background: var(--appearance-navigation); }
+[data-appearance] .chat-sidebar,
+[data-appearance] .chat-sidebar-header,
+[data-appearance] .chat-header,
+[data-appearance] .chat-search-panel,
+[data-appearance] .chat-pinned-bar,
+[data-appearance] .chat-composer {
+  background-color: var(--appearance-panel);
+  border-color: var(--appearance-border);
+}
+[data-appearance] .chat-main,
+[data-appearance] .chat-message-pane { background-color: var(--appearance-canvas); }
+[data-appearance] .chat-conversation-row:hover { background-color: var(--appearance-soft); }
+[data-appearance] .chat-conversation-selected {
+  background-color: var(--appearance-soft);
+  --tw-ring-color: var(--appearance-strong-border);
+}
+[data-appearance] .chat-unread,
+[data-appearance] .chat-composer-primary,
+[data-appearance] .chat-bubble-outgoing { background-color: var(--appearance-accent); color: var(--appearance-on-accent); }
+[data-appearance] .chat-composer-primary:hover { background-color: var(--appearance-accent-hover); }
+[data-appearance] .chat-bubble-incoming { background-color: var(--appearance-incoming); }
+[data-appearance] .chat-input-box { background-color: var(--appearance-input); border-color: var(--appearance-border); }
+[data-appearance] .chat-input-box:focus-within { border-color: var(--appearance-focus); box-shadow: 0 0 0 2px var(--appearance-focus-shadow); }
+[data-appearance] .chat-header button { color: var(--appearance-accent-text); }
+[data-appearance] .chat-pinned-link,
+[data-appearance] .chat-emoji-button:not(:disabled) { color: var(--appearance-accent-text); }
+[data-appearance] .chat-emoji-button:not(:disabled):hover { background-color: var(--appearance-soft); }
+.dark [data-appearance] .chat-navigation { background-color: var(--appearance-navigation); }
+.dark [data-appearance] .chat-conversation-row:hover,
+.dark [data-appearance] .chat-conversation-selected { background-color: var(--appearance-soft); --tw-ring-color: var(--appearance-strong-border); }
+.dark [data-appearance] .chat-input-box:focus-within { border-color: var(--appearance-focus); }
+[data-appearance] .chat-search-input { background-color: var(--appearance-input); border-color: var(--appearance-border); }
+[data-appearance] .chat-search-input:focus { border-color: var(--appearance-focus); --tw-ring-color: var(--appearance-hover); }
+.dark [data-appearance] .chat-search-input:focus { border-color: var(--appearance-focus); --tw-ring-color: var(--appearance-strong-border); }
+[data-appearance] .chat-menu-trigger { background-color: var(--appearance-soft); }
+[data-appearance] .chat-menu-trigger:hover { background-color: var(--appearance-hover); }
+[data-appearance] .chat-menu-trigger:active { background-color: var(--appearance-strong-border); }
+[data-appearance] .chat-menu-trigger svg { color: var(--appearance-accent-text); }
+[data-appearance] .chat-conversation-menu { background-color: var(--appearance-panel); --tw-ring-color: var(--appearance-border); }
+[data-appearance] .chat-conversation-menu [role="menuitem"]:is(:hover, :focus-visible) { background-color: var(--appearance-soft); color: var(--appearance-accent-text); }
+[data-appearance] .chat-conversation-menu [role="menuitem"]:is(:hover, :focus-visible) > span { color: inherit; }
+.dark [data-appearance] .chat-conversation-menu { background-color: var(--appearance-input); --tw-ring-color: var(--appearance-border); }
+[data-appearance] .chat-attach-menu { background-color: var(--appearance-panel); border-color: var(--appearance-border); }
+[data-appearance] .chat-attach-menu [role="menuitem"]:is(:hover, :focus-visible) { background-color: var(--appearance-soft); color: var(--appearance-accent-text); }
+[data-appearance] .chat-attach-menu [role="menuitem"] > span:first-child { background-color: var(--appearance-soft); }
+[data-appearance] .chat-attach-menu [role="menuitem"]:is(:hover, :focus-visible) > span:first-child { background-color: var(--appearance-hover); }
+.dark [data-appearance] .chat-attach-menu { background-color: var(--appearance-input); border-color: var(--appearance-border); }
+.dark [data-appearance] .chat-attach-menu [role="menuitem"] { color: var(--appearance-text); }
+[data-appearance] .chat-sidebar-action {
+  background-color: var(--appearance-panel);
+  border-color: var(--appearance-border);
+  color: var(--appearance-accent-text);
+}
+[data-appearance] .chat-sidebar-action:is(:hover, :active, [aria-expanded="true"]) { background-color: var(--appearance-soft); border-color: var(--appearance-strong-border); }
+[data-appearance] .chat-sidebar-action:focus-visible { outline: 2px solid var(--appearance-focus); outline-offset: 2px; }
+.dark [data-appearance] .chat-sidebar-action { background-color: var(--appearance-input); border-color: var(--appearance-border); color: var(--appearance-accent-text); }
+.dark [data-appearance] .chat-sidebar-action:focus-visible { outline-color: var(--appearance-focus); }
+
+/* Find friend, create group and notifications share the same Ocean surfaces. */
+[data-appearance] .chat-appearance-panel {
+  background-color: var(--appearance-panel);
+  color: var(--appearance-text);
+  --tw-ring-color: var(--appearance-border);
+}
+[data-appearance] .chat-appearance-panel .bg-white:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-panel); }
+[data-appearance] .chat-appearance-panel :is(.bg-zinc-50, .bg-zinc-100):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-inset); }
+[data-appearance] .chat-appearance-panel .bg-violet-50:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-soft); }
+[data-appearance] .chat-appearance-panel :is(.border-zinc-200, .border-zinc-300):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-border); }
+[data-appearance] .chat-appearance-panel .ring-violet-200:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { --tw-ring-color: var(--appearance-border); }
+[data-appearance] .chat-appearance-panel :is(.text-zinc-900, .text-zinc-700):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color: var(--appearance-text); }
+[data-appearance] .chat-appearance-panel :is(.text-zinc-400, .text-zinc-500):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color: var(--appearance-muted); }
+[data-appearance] .chat-appearance-panel :is(.text-violet-700, .text-violet-500):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color: var(--appearance-accent-text); }
+[data-appearance] .chat-appearance-panel .bg-violet-600:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-accent); }
+[data-appearance] .chat-appearance-panel .border-violet-600:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-accent); }
+[data-appearance] .chat-appearance-panel [class~="hover:bg-violet-700"]:hover:not(:disabled):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-accent-hover); }
+[data-appearance] .chat-appearance-panel :is([class~="hover:bg-zinc-50"], [class~="hover:bg-zinc-100"], [class~="hover:bg-zinc-200"], [class~="hover:bg-violet-100"]):is(:hover, :focus-visible):not(:disabled):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-hover); }
+[data-appearance] .chat-appearance-panel .border:has(> input):focus-within:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-accent-text); box-shadow: 0 0 0 2px var(--appearance-focus-shadow); }
+[data-appearance] .chat-appearance-panel button:focus-visible:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { outline: 2px solid var(--appearance-accent-text); outline-offset: 2px; }
+[data-appearance] .chat-appearance-panel input:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *)::placeholder { color: var(--appearance-muted); }
+[data-appearance] .chat-appearance-panel :is([class~="bg-white/95"], [class~="bg-zinc-50/80"]):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-panel); }
+[data-appearance] .chat-appearance-panel :is(.bg-violet-100, [class~="dark:bg-violet-500/20"]):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-soft); }
+[data-appearance] .chat-appearance-panel :is(.text-violet-600, .text-violet-800, .text-zinc-600):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color: var(--appearance-accent-text); }
+[data-appearance] .chat-appearance-panel :is(.border-violet-500, .border-violet-300):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-accent-text); }
+[data-appearance] .chat-appearance-panel :is(.border-zinc-100, .border-zinc-700):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-border); }
+[data-appearance] .chat-appearance-panel :is(.ring-violet-500, .ring-zinc-200):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { --tw-ring-color: var(--appearance-border); }
+[data-appearance] .chat-appearance-panel :is(input, select):focus:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-accent-text); --tw-ring-color: var(--appearance-focus-ring); }
+[data-appearance] .chat-appearance-panel input[type="checkbox"],
+[data-appearance] .chat-appearance-panel input[type="radio"]:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { accent-color: var(--appearance-focus); }
+[data-appearance] .chat-appearance-panel [class~="hover:bg-violet-500"]:hover:not(:disabled):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-focus); }
+[data-appearance] .chat-appearance-panel [class~="hover:text-violet-800"]:hover:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color: var(--appearance-accent-text); }
+[data-appearance] .chat-friend-row:is(:hover, :focus-visible) { background-color: var(--appearance-soft); }
+.dark [data-appearance] .chat-appearance-panel :is(input, select):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color-scheme: dark; }
+
+/* Remaining interaction states shared by Ocean panels. */
+[data-appearance] .chat-appearance-panel :is([class~="bg-violet-50/50"], [class~="bg-violet-500/10"], [class~="dark:bg-violet-500/10"]):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-soft); }
+[data-appearance] .chat-appearance-panel :is(.border-violet-100, .border-violet-200):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-border); }
+[data-appearance] .chat-appearance-panel :is(.text-zinc-800, .text-zinc-600):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color: var(--appearance-text); }
+[data-appearance] .chat-appearance-panel [class~="text-violet-700/90"]:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color: var(--appearance-accent-text); }
+[data-appearance] .chat-appearance-panel [class~="bg-white/10"]:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-soft); }
+[data-appearance] .chat-appearance-panel :is([class~="hover:bg-violet-50"], [class~="dark:hover:bg-violet-500/10"]):hover:not(:disabled):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-soft); }
+[data-appearance] .chat-appearance-panel :is([class~="hover:border-violet-300"], [class~="dark:hover:border-violet-400"]):hover:not(:disabled):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-accent-text); }
+[data-appearance] .chat-appearance-panel :is([class~="hover:text-violet-600"], [class~="dark:hover:text-violet-300"]):hover:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color: var(--appearance-accent-text); }
+[data-appearance] .chat-appearance-panel [class~="hover:ring-violet-400"]:hover:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { --tw-ring-color: var(--appearance-accent-text); }
+[data-appearance] .chat-appearance-panel :is(button, [role="tabpanel"]):focus-visible:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { --tw-ring-color: var(--appearance-focus-ring); }
+[data-appearance] .chat-appearance-panel :is(input, textarea, select):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { background-color: var(--appearance-inset); color: var(--appearance-text); }
+[data-appearance] .chat-appearance-panel :is(input, textarea, select):focus:not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { border-color: var(--appearance-accent-text); --tw-ring-color: var(--appearance-focus-ring); }
+
+[data-appearance] .chat-appearance-panel :is(input, textarea):not(.appearance-preview *)::placeholder { color: var(--appearance-muted); }
+/* The picker owns its internal markup; use its supported CSS color variables. */
+[data-appearance] .chat-appearance-panel .EmojiPickerReact {
+  --epr-bg-color: var(--appearance-panel);
+  --epr-text-color: var(--appearance-text);
+  --epr-highlight-color: var(--appearance-accent-text);
+  --epr-hover-bg-color: var(--appearance-soft);
+  --epr-hover-bg-color-reduced-opacity: var(--appearance-soft);
+  --epr-focus-bg-color: var(--appearance-soft);
+  --epr-search-input-bg-color: var(--appearance-inset);
+  --epr-search-input-bg-color-active: var(--appearance-inset);
+  --epr-search-border-color: var(--appearance-border);
+  --epr-search-border-color-active: var(--appearance-accent-text);
+  --epr-category-label-bg-color: var(--appearance-panel);
+  --epr-picker-border-color: var(--appearance-border);
+  --epr-preview-border-color: var(--appearance-border);
+  --epr-emoji-hover-color: var(--appearance-soft);
+  --epr-emoji-variation-picker-bg-color: var(--appearance-panel);
+  --epr-category-icon-active-color: var(--appearance-accent-text);
+  --epr-skin-tone-picker-menu-color: var(--appearance-panel);
+}
+
+[data-appearance] .chat-bubble-outgoing { background-color: var(--appearance-outgoing); color: var(--appearance-outgoing-text); }

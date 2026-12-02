@@ -32,7 +32,7 @@ export default function AddMemberModal({
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
       <div className="absolute inset-0 grid p-4 place-items-center">
-        <div className="w-full max-w-[420px] rounded-2xl bg-white border border-zinc-200 shadow-xl p-4">
+        <div className="chat-appearance-panel w-full max-w-[420px] rounded-2xl bg-white border border-zinc-200 shadow-xl p-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-bold text-zinc-900">Add member</h3>
             <button
