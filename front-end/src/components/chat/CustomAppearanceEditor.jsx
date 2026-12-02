@@ -1,21 +1,10 @@
 import { useRef, useState } from "react";
 import { DEFAULT_CUSTOM_THEME, createCustomPreview } from "../../appearance/customPreview.js";
+import AppearanceSlider from "./AppearanceSlider.jsx";
 import ThemeLivePreview from "./ThemeLivePreview.jsx";
 import CustomThemeIcon from "./CustomThemeIcon.jsx";
 import "./CustomAppearanceEditor.css";
 
-function SliderControl({ name, label, description, value, min, max, unit, onChange, hue = false, swatchBackground }) {
-  const id = `custom-${name}`;
-  return <div className="cte-control">
-    <div className="cte-control-heading"><label htmlFor={id}>{label}</label><output htmlFor={id}>{value}{unit}</output></div>
-    <p id={`${id}-help`}>{description}</p>
-    <div className="cte-slider-row">
-      <input id={id} type="range" min={min} max={max} step="1" value={value} onChange={event => onChange(Number(event.target.value))} aria-describedby={`${id}-help`} aria-valuetext={`${value}${unit}`} className={hue ? "cte-hue-slider" : ""} />
-      {hue && <span className="cte-swatch" style={{ background: swatchBackground }} aria-hidden="true" />}
-    </div>
-    <div className="cte-range-labels" aria-hidden="true"><span>{min}{unit}</span><span>{max}{unit}</span></div>
-  </div>;
-}
 
 export default function CustomAppearanceEditor({ currentCustom = null, currentMode, onApply }) {
   const [theme, setTheme] = useState(() => ({ ...DEFAULT_CUSTOM_THEME, ...currentCustom }));
@@ -50,8 +39,8 @@ export default function CustomAppearanceEditor({ currentCustom = null, currentMo
     </header>
     <ThemeLivePreview theme={theme} />
     <fieldset className="cte-controls" disabled={saving}>
-      <SliderControl name="hue" label="Color Style" description="Find your color. The whole preview follows your hue." value={theme.hue} min={0} max={359} unit="°" hue swatchBackground={swatchBackground} onChange={value => update("hue", value)} />
-      <SliderControl name="opacity" label="Background Opacity" description="Adjust the transparency of your chat workspace." value={theme.opacity} min={20} max={100} unit="%" onChange={value => update("opacity", value)} />
+      <AppearanceSlider name="hue" label="Color Style" description="Find your color. The whole preview follows your hue." value={theme.hue} min={0} max={359} unit="°" hue swatchBackground={swatchBackground} onChange={value => update("hue", value)} />
+      <AppearanceSlider name="opacity" label="Background Opacity" description="Adjust the transparency of your chat workspace." value={theme.opacity} min={20} max={100} unit="%" onChange={value => update("opacity", value)} />
       <fieldset className="cte-control cte-mode"><legend>Appearance Mode</legend><div>
         {[{ id: "light", label: "Light Mode", icon: "sun" }, { id: "dark", label: "Dark Mode", icon: "moon" }].map(mode => <button key={mode.id} type="button" aria-pressed={theme.mode === mode.id} onClick={() => update("mode", mode.id)}><CustomThemeIcon name={mode.icon} />{mode.label}</button>)}
       </div></fieldset>

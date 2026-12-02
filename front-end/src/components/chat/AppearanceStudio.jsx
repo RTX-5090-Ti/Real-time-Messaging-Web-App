@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isAppearanceAvailable } from "../../appearance/catalog.js";
 import "./AppearanceStudio.css";
+import ThemeEditor from "./ThemeEditor.jsx";
 import CustomAppearanceEditor from "./CustomAppearanceEditor.jsx";
 
 const options = [
@@ -44,10 +45,6 @@ function ChatPreview({ glass = false, accent = "#8b5cf6", soft = "#ede9fe" }) {
     <path d="M92 51h25m1 20h27" stroke={glass ? "#ffffff99" : "#c4b5fd"} strokeWidth="2" strokeLinecap="round" />
     <rect x="86" y="85" width="73" height="9" rx="4.5" fill={glass ? "#ffffff26" : "#ede9fe"} />
   </svg>;
-}
-
-function OptionPreview() {
-  return <span className="appearance-preview appearance-preview--themes" aria-hidden="true"><ChatPreview glass /></span>;
 }
 
 function PresetCard({ preset, selected, current, saving, onClick }) {
@@ -125,10 +122,7 @@ export default function AppearanceStudio({ currentPreset = "violet", currentCust
       {saved && <p role="status" className="mr-auto text-sm text-emerald-600 dark:text-emerald-400">Đã lưu giao diện.</p>}
       <button type="button" disabled={saving || !selectedPreset || selectedPreset === currentPreset} onClick={applyPreset} className="cursor-pointer rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-zinc-900">{saving ? "Đang lưu…" : "Áp dụng"}</button>
     </div>
-      </> : option.id === "custom" ? <CustomAppearanceEditor currentMode={currentMode} currentCustom={currentCustom} onApply={onApplyCustom} /> : <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-700">
-        <OptionPreview />
-        <div className="p-5"><h4 className="font-semibold">{option.subtitle}</h4><p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{option.description}</p><p className="mt-4 text-xs text-violet-600 dark:text-violet-300">Tính năng này đang được phát triển.</p></div>
-      </div>}
+      </> : option.id === "custom" ? <CustomAppearanceEditor currentMode={currentMode} currentCustom={currentCustom} onApply={onApplyCustom} /> : <ThemeEditor />}
     </div>)}
     </div>
 

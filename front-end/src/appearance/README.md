@@ -16,7 +16,7 @@ selectors or color literals to component styling.
 - Preset, Custom and Theme definitions use the same contract (`kind` is metadata).
   Add a completed preset to `appearanceCatalog` and its card to the Studio list.
   Custom uses `customAppearance.js` to generate the same complete token set from
-  the editor color generator. Themes are not implemented yet.
+  the editor color generator. Themes currently provide a Cosmic editor preview only.
 - `workspace-panel`, `workspace-canvas`, and `workspace-header` apply opacity only
   to the sidebar, message area, and chat header/composer. Their parent containers
   stay transparent so alpha is composited once over the app background. Generic
@@ -47,3 +47,15 @@ Status colors (error/delete, success, presence), uploaded media and decorative
 preset previews remain independent of appearance colors. The scoped utility
 selectors in the shared CSS are a compatibility adapter for existing markup;
 new surfaces should use semantic classes rather than adding more color checks.
+
+## Themes preview
+
+`themes.js` contains the Cosmic definition and local asset mapping. `ThemeEditor`
+reuses `ThemeLivePreview`, `AppearanceSlider` and the existing icon component.
+Only the preview receives its colors, image, overlay, glass alpha, blur and border
+visibility. One backdrop filter sits on the workspace; nested surfaces do not
+add filters. Unsupported browsers use an opaque fallback behind the content.
+The selected theme and controls stay in component state across Studio tabs, and
+reset on closing the editor. Reset keeps the selection and restores 48% / 12px /
+30%. There is no Apply, API, localStorage or global appearance mutation. Other
+provided theme images are not imported until their themes are implemented.

@@ -1,3 +1,4 @@
+import "./CustomAppearanceEditor.css";
 import CustomThemeIcon from "./CustomThemeIcon.jsx";
 import { createCustomPreview } from "../../appearance/customPreview.js";
 
@@ -7,8 +8,8 @@ const conversations = [
   { name: "Jamie Lee", initials: "JL", text: "Thanks for sharing", online: false },
 ];
 
-export default function ThemeLivePreview({ theme }) {
-  return <figure className="cte-preview" aria-label="Live Preview" style={createCustomPreview(theme)}>
+export default function ThemeLivePreview({ theme, previewVariables, className = "" }) {
+  return <figure className={`cte-preview ${className}`} aria-label="Live Preview" style={previewVariables ?? createCustomPreview(theme)}>
     <figcaption className="cte-preview-label">Live Preview <span>Sample conversation</span></figcaption>
     <div className="cte-app">
       <div className="cte-nav cte-glass">

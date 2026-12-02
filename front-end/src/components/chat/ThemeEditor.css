@@ -1,0 +1,40 @@
+.theme-editor { container-type: inline-size; }
+.theme-editor svg { width: 18px; height: 18px; flex-shrink: 0; }
+.theme-editor-header { margin-bottom: 22px; }
+.theme-editor-header h3 { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 650; letter-spacing: -.025em; }
+.theme-editor-header p { margin-top: 6px; font-size: 13px; color: var(--appearance-muted, #71717a); }
+.theme-collection, .theme-fine-tune { margin-top: 28px; }
+.theme-editor h4 { font-size: 14px; font-weight: 650; }
+.theme-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.theme-card { min-width: 0; overflow: hidden; text-align: left; border: 1px solid var(--appearance-border, #e4e4e7); border-radius: 16px; cursor: pointer; transition: border-color 180ms, box-shadow 180ms, transform 180ms; }
+.theme-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px #0002; }
+.theme-card[aria-pressed="true"] { border-color: var(--appearance-focus, #8b5cf6); box-shadow: 0 0 0 1px var(--appearance-focus, #8b5cf6); }
+.theme-thumbnail { display: block; position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.theme-thumbnail img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.theme-selected { display: grid; place-items: center; position: absolute; top: 10px; right: 10px; width: 25px; height: 25px; border-radius: 50%; background: #6740b5; color: #fff; border: 1px solid #d5c6ff; }
+.theme-card-details { display: flex; flex-direction: column; gap: 5px; padding: 13px; }
+.theme-card-details strong { font-size: 13px; }.theme-card-details > span { font-size: 11px; color: var(--appearance-muted, #71717a); }
+.theme-palette { display: flex; gap: 5px; margin-top: 7px; }.theme-palette i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #ffffff44; }
+.theme-editor .cte-control output { background: var(--appearance-soft, #f5f3ff); border-color: var(--appearance-border, #ddd6fe); color: var(--appearance-accent-text, #6d28d9); }
+.theme-editor .cte-control > p, .theme-editor .cte-range-labels { color: var(--appearance-muted, #71717a); }
+.theme-editor .cte-slider-row input[type="range"] { width: 100%; min-width: 0; cursor: pointer; padding: 0; border: 0; background: transparent; accent-color: var(--appearance-accent, #7c3aed); }
+.theme-editor-footer { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--appearance-border, #e4e4e7); }
+.theme-editor-footer button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13px; font-weight: 550; border: 1px solid var(--appearance-border, #ddd6fe); border-radius: 10px; color: var(--appearance-accent-text, #6d28d9); cursor: pointer; }
+.theme-editor-footer button:hover { background: var(--appearance-soft, #f5f3ff); }
+.theme-editor :is(button, input):focus-visible { outline: 2px solid var(--appearance-focus, #8b5cf6); outline-offset: 3px; }
+.dark .theme-editor-header p, .dark .theme-card-details > span, .dark .theme-editor .cte-control > p, .dark .theme-editor .cte-range-labels { color: var(--appearance-muted, #a1a1aa); }
+.dark .theme-editor .cte-control output { background: var(--appearance-soft, #302448); color: var(--appearance-accent-text, #ddd6fe); }
+.dark .theme-editor-footer button { color: var(--appearance-accent-text, #ddd6fe); }
+/* Local image + overlay layers. One backdrop filter for the whole preview workspace.
+   The filter samples the background behind the workspace, never its children. */
+.themed-preview { background-image: linear-gradient(var(--preview-background-overlay), var(--preview-background-overlay)), var(--preview-background-image); background-size: cover; background-position: center; }
+.themed-preview .cte-app { backdrop-filter: blur(var(--preview-backdrop-blur)); -webkit-backdrop-filter: blur(var(--preview-backdrop-blur)); }
+.themed-preview .cte-glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .themed-preview .cte-app { background: var(--preview-app-background); }
+}
+@container (max-width: 560px) { .theme-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 340px) { .theme-card-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .theme-card { transition: none; }.theme-card:hover { transform: none; } }
+
+[data-appearance] .chat-appearance-panel .theme-editor input[type="range"] { background: transparent; border: 0; }
