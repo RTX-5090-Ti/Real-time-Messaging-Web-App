@@ -101,7 +101,7 @@ export default function AppearanceStudio({ currentPreset = "violet", onPreviewPr
     </div>
     {options.map(option => <div key={option.id} role="tabpanel" id={`studio-panel-${option.id}`} aria-labelledby={`studio-tab-${option.id}`} hidden={tab !== option.id} tabIndex={0} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
       {option.id === "presets" ? <>
-        <p className="mb-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Chọn Ocean để thử màu trên khung chat. Áp dụng để giữ màu đến khi tải lại trang. Violet trở về màu mặc định; các bộ màu khác chưa hỗ trợ.</p>
+        <p className="mb-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Chọn bộ màu để xem thử trên khung chat. Áp dụng để giữ màu đến khi tải lại trang. Violet trở về màu mặc định.</p>
         <div className="appearance-options">{presets.map(preset => <PresetCard key={preset.id} preset={preset} selected={selectedPreset === preset.id} current={currentPreset === preset.id} onClick={() => setSelectedPreset(preset.id)} />)}</div>
       </> : <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-700">
         <OptionPreview kind={option.id} />

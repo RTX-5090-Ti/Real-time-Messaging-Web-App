@@ -66,6 +66,8 @@ describe("chat page after login", () => {
     await screen.findByText("History message");
     fireEvent.click(screen.getByTitle("Settings"));
     expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Đăng nhập và bảo mật" }).getAttribute("aria-current")).toBe("page");
+    fireEvent.click(screen.getByRole("button", { name: "Giao diện" }));
     fireEvent.click(screen.getByRole("radio", { name: /Dark/ }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(localStorage.getItem("theme_mode")).toBe("dark");

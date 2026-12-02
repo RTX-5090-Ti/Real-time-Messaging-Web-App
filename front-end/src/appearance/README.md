@@ -23,7 +23,7 @@ selectors or color literals to component styling.
   photos. It is a CSS filter rather than independent avatar foreground/background
   colors; a future avatar color editor should replace that adapter.
 - Violet intentionally falls back to the original app styles. Unknown IDs do the
-  same. Ocean is the first migrated palette; other preset cards stay disabled.
+  same. Ocean, Mint, Rose, Sunset and Slate use the shared palette contract. All six preset cards are available, including the original Violet fallback.
 - Applied and preview state live in React memory. Preview is discarded when
   leaving Studio/closing Settings; Apply keeps the choice until reload. No API or
   browser storage writes are performed.

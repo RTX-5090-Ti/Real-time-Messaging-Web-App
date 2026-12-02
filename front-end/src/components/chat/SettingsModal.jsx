@@ -18,7 +18,7 @@ const themes = [
 ];
 
 export default function SettingsModal({ onClose, themeMode, setThemeMode, me, setMe, displayPreset, appearancePreset, onPreviewPreset, onApplyPreset }) {
-  const [section, setSection] = useState("theme");
+  const [section, setSection] = useState(sections[0].id);
   const panel = useRef(null);
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);

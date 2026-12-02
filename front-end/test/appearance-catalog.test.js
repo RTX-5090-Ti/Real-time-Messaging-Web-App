@@ -1,6 +1,26 @@
 import css from "../src/components/chat/chatAppearance.css?raw";
 import { expect, it } from "vitest";
-import { appearanceBoundary, appearanceTokenNames, createAppearance, isAppearanceAvailable, ocean } from "../src/appearance/catalog.js";
+import { appearanceBoundary, appearanceCatalog, appearanceTokenNames, createAppearance, isAppearanceAvailable, ocean } from "../src/appearance/catalog.js";
+
+function luminance(hex) {
+  const full = hex.length === 4 ? `#${[...hex.slice(1)].map(c => c + c).join("")}` : hex;
+  const rgb = full.slice(1).match(/../g).map(c => {
+    const value = parseInt(c, 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+}
+it.each(["mint", "rose", "sunset", "slate"])("provides complete, readable Light/Dark palettes for %s", id => {
+  const definition = appearanceCatalog[id];
+  expect(appearanceBoundary(id)["data-appearance"]).toBe(id);
+  for (const palette of [definition.light, definition.dark]) {
+    expect(Object.keys(palette).sort()).toEqual([...appearanceTokenNames].sort());
+    for (const [foreground, background] of [["text", "panel"], ["muted", "panel"], ["accent-text", "soft"], ["outgoing-text", "outgoing"], ["on-accent", "accent"]]) {
+      const a = luminance(palette[foreground]), b = luminance(palette[background]);
+      expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
 
 it("supplies the same complete mode palettes to chat and portal boundaries", () => {
   const chat = appearanceBoundary("ocean");
@@ -11,7 +31,7 @@ it("supplies the same complete mode palettes to chat and portal boundaries", () 
   expect(chat.style["--appearance-dark-panel"]).toBe("#0d2132");
   expect(appearanceBoundary("violet")).toEqual({});
   expect(appearanceBoundary("not-installed")).toEqual({});
-  expect(isAppearanceAvailable("mint")).toBe(false);
+  expect(isAppearanceAvailable("mint")).toBe(true);
 });
 
 it("accepts custom and themed palettes without changing Ocean or component styles", () => {
