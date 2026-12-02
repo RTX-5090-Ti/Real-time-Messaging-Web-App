@@ -1,5 +1,6 @@
 import { mapMessage, mergeMessages } from "../utils/chat/messageState.js";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { UserAPI } from "../api/user.api.js";
 import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/chat/Sidebar.jsx";
@@ -31,7 +32,7 @@ import UserProfileModal from "../components/chat/UserProfileModal.jsx";
 import CreateGroupModal from "../components/chat/CreateGroupModal.jsx";
 
 export default function ChatPage() {
-  const [appearancePreset, setAppearancePreset] = useState("violet");
+  const savingAppearance = useRef(false);
   const [previewPreset, setPreviewPreset] = useState(null);
   const [reportToastVersion, setReportToastVersion] = useState(0);
   const navigate = useNavigate();
@@ -146,6 +147,17 @@ export default function ChatPage() {
 
     reloadConversations,
   } = useChatBootstrap({ navigate });
+
+  const appearancePreset = me?.appearance?.presetId || "violet";
+  async function saveAppearance(presetId) {
+    if (savingAppearance.current) throw new Error("Appearance save in progress");
+    savingAppearance.current = true;
+    const userId = me?.id;
+    try {
+      const { data } = await UserAPI.updateAppearance(presetId);
+      setMe(previous => previous?.id === userId ? { ...previous, appearance: data.appearance } : previous);
+    } finally { savingAppearance.current = false; }
+  }
 
   // notifications
   const noti = useNotifications({ me, onlineSet, setFriends });
@@ -1090,7 +1102,7 @@ export default function ChatPage() {
             appearancePreset={appearancePreset}
             displayPreset={previewPreset || appearancePreset}
             onPreviewPreset={setPreviewPreset}
-            onApplyPreset={setAppearancePreset}
+            onApplyPreset={saveAppearance}
             setMe={setMe}
             me={me}
             chats={chats}

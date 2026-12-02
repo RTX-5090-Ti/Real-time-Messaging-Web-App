@@ -1,9 +1,25 @@
 import { useState } from "react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import AppearanceStudio from "../src/components/chat/AppearanceStudio.jsx";
 
 afterEach(cleanup);
+it("keeps current selection on save failure, blocks duplicates and allows retry", async () => {
+  let reject;
+  const save = vi.fn().mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; }))
+    .mockResolvedValueOnce(undefined);
+  render(<AppearanceStudio currentPreset="violet" onApplyPreset={save} />);
+  fireEvent.click(screen.getByRole("button", { name: "Chọn Ocean" }));
+  fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+  expect(screen.getByRole("button", { name: "Đang lưu…" }).disabled).toBe(true);
+  expect(screen.getByRole("button", { name: "Chọn Mint" }).disabled).toBe(true);
+  reject(new Error("offline"));
+  await screen.findByRole("alert");
+  expect(screen.getByRole("button", { name: "Chọn Violet, Hiện tại" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+  await screen.findByText("Đã lưu giao diện.");
+  expect(save).toHaveBeenCalledTimes(2);
+});
 it.each(["Mint", "Rose", "Sunset", "Slate"])("previews, cancels and applies %s", name => {
   render(<Harness />);
   fireEvent.click(screen.getByRole("button", { name: `Chọn ${name}` }));

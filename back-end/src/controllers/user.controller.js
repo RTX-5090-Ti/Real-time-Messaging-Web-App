@@ -1,4 +1,18 @@
 import User from "../models/User.js";
+import { presetIds, safeAppearance } from "../utils/appearance.js";
+
+export async function updateMyAppearance(req, res) {
+  const body = req.body;
+  if (!body || Array.isArray(body) || body.type !== "preset" || !presetIds.includes(body.presetId)
+    || Object.keys(body).some(key => !["type", "presetId"].includes(key)))
+    return res.status(400).json({ message: "Lựa chọn giao diện không hợp lệ." });
+  const user = await User.findByIdAndUpdate(req.user.id,
+    { $set: { appearance: { type: "preset", presetId: body.presetId } } },
+    { new: true, runValidators: true }).select("appearance");
+  if (!user) return res.status(404).json({ message: "Không tìm thấy tài khoản." });
+  res.set("Cache-Control", "no-store");
+  return res.json({ appearance: safeAppearance(user.appearance) });
+}
 import FriendRequest from "../models/FriendRequest.js";
 import { cloudinary } from "../config/cloudinary.js";
 import { getIO } from "../sockets/io.js";
@@ -112,10 +126,11 @@ export async function searchUserByEmail(req, res) {
 // GET /users/me
 export async function getMe(req, res) {
   const u = await User.findById(req.user.id).select(
-    "_id name email role gender dob avatar"
+    "_id name email role gender dob avatar appearance"
   );
   if (!u) return res.status(404).json({ message: "User không tồn tại" });
-  return res.json({ user: toSafeUser(u) });
+  res.set("Cache-Control", "no-store");
+  return res.json({ user: { ...toSafeUser(u), appearance: safeAppearance(u.appearance) } });
 }
 
 // PATCH /users/me

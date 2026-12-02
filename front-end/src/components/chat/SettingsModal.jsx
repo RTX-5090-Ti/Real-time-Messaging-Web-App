@@ -43,7 +43,7 @@ export default function SettingsModal({ onClose, themeMode, setThemeMode, me, se
 
   return createPortal(
     <div {...appearanceBoundary(displayPreset)} className="fixed inset-0 z-[130] grid place-items-center bg-slate-950/45 p-3 backdrop-blur-sm sm:p-6" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="settings-title" className="chat-appearance-panel settings-dialog flex h-[min(680px,90dvh)] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white text-zinc-900 shadow-2xl outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="settings-title" className="chat-appearance-panel settings-dialog flex h-[min(820px,92dvh)] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white text-zinc-900 shadow-2xl outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
         <header className="flex items-center justify-between border-b border-zinc-100 px-5 py-4 dark:border-zinc-800 sm:px-7">
           <h2 id="settings-title" className="text-xl font-semibold tracking-tight">Settings</h2>
           <button type="button" onClick={onClose} aria-label="Close settings" className="grid size-9 cursor-pointer place-items-center rounded-xl text-zinc-500 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:hover:bg-zinc-800">✕</button>

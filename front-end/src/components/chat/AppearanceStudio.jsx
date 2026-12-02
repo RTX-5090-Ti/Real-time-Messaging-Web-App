@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isAppearanceAvailable } from "../../appearance/catalog.js";
 import "./AppearanceStudio.css";
+import CustomAppearanceEditor from "./CustomAppearanceEditor.jsx";
 
 const options = [
   { id: "presets", title: "Presets", subtitle: "Choose your style.", description: "Explore beautifully crafted color combinations designed for a seamless chat experience." },
@@ -45,22 +46,12 @@ function ChatPreview({ glass = false, accent = "#8b5cf6", soft = "#ede9fe" }) {
   </svg>;
 }
 
-function OptionPreview({ kind }) {
-  return <span className={`appearance-preview appearance-preview--${kind}`} aria-hidden="true">
-    {kind === "custom" ? <svg viewBox="0 0 180 116" className="w-full" fill="none">
-      <rect x="26" y="17" width="128" height="82" rx="10" fill="#fff" stroke="#ddd6fe" />
-      <rect x="36" y="27" width="46" height="36" rx="6" fill="#ede9fe" />
-      <path d="m36 57 20-19 26 25H42a6 6 0 0 1-6-6" fill="#c4b5fd" /><circle cx="70" cy="38" r="5" fill="#a78bfa" />
-      <path d="M94 35h48m-48 19h48" stroke="#e4e4e7" strokeWidth="4" strokeLinecap="round" />
-      <path d="M94 35h29m-29 19h14" stroke="#a78bfa" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="123" cy="35" r="5" fill="#7c3aed" stroke="white" strokeWidth="2" /><circle cx="108" cy="54" r="5" fill="#7c3aed" stroke="white" strokeWidth="2" />
-      {["#7c3aed", "#a78bfa", "#f0abfc", "#93c5fd", "#99f6e4"].map((color, index) => <circle key={color} cx={44 + index * 23} cy="81" r="7" fill={color} />)}
-    </svg> : <ChatPreview glass={kind === "themes"} />}
-  </span>;
+function OptionPreview() {
+  return <span className="appearance-preview appearance-preview--themes" aria-hidden="true"><ChatPreview glass /></span>;
 }
 
-function PresetCard({ preset, selected, current, onClick }) {
-  return <button type="button" disabled={!isAppearanceAvailable(preset.id)} onClick={onClick} aria-pressed={selected} aria-label={`Chọn ${preset.name}${current ? ", Hiện tại" : ""}`} className={`disabled:cursor-not-allowed disabled:opacity-45 flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border text-left transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none dark:focus-visible:ring-offset-zinc-900 ${selected ? "border-violet-500 ring-1 ring-violet-500" : "border-zinc-200 hover:border-violet-300 dark:border-zinc-700"}`}>
+function PresetCard({ preset, selected, current, saving, onClick }) {
+  return <button type="button" disabled={saving || !isAppearanceAvailable(preset.id)} onClick={onClick} aria-pressed={selected} aria-label={`Chọn ${preset.name}${current ? ", Hiện tại" : ""}`} className={`disabled:cursor-not-allowed disabled:opacity-45 flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border text-left transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none dark:focus-visible:ring-offset-zinc-900 ${selected ? "border-violet-500 ring-1 ring-violet-500" : "border-zinc-200 hover:border-violet-300 dark:border-zinc-700"}`}>
     <span className="appearance-preview" style={{ background: preset.background }}><ChatPreview accent={preset.accent} soft={preset.soft} /></span>
     <span className="flex w-full flex-1 flex-col gap-2 bg-white p-3 dark:bg-zinc-900">
       <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">{preset.name}</span><span className="flex gap-1" aria-hidden="true">{[preset.accent, preset.soft, preset.background].map(color => <span key={color} className="size-3 rounded-full border border-black/5" style={{ background: color }} />)}</span></span>
@@ -71,6 +62,24 @@ function PresetCard({ preset, selected, current, onClick }) {
 }
 
 export default function AppearanceStudio({ currentPreset = "violet", onPreviewPreset, onApplyPreset }) {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const savePending = useRef(false);
+  async function applyPreset() {
+    if (savePending.current) return;
+    savePending.current = true;
+    setSaving(true); setSaveError(""); setSaved(false);
+    try {
+      await onApplyPreset?.(selectedPreset);
+      setSaved(true);
+    } catch {
+      setSaveError("Không thể lưu giao diện. Kiểm tra kết nối và thử lại.");
+    } finally {
+      savePending.current = false;
+      setSaving(false);
+    }
+  }
   const [tab, setTab] = useState("presets");
   const [selectedPreset, setSelectedPreset] = useState(currentPreset);
   useEffect(() => {
@@ -91,6 +100,8 @@ export default function AppearanceStudio({ currentPreset = "violet", onPreviewPr
     tabRefs.current[next]?.focus();
   }
 
+  if (tab === "custom") return <CustomAppearanceEditor onBack={() => { setTab("presets"); requestAnimationFrame(() => tabRefs.current[1]?.focus()); }} />;
+
   return <div className="appearance-studio">
     <header className="mb-7">
       <h3 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Appearance Studio</h3>
@@ -101,15 +112,17 @@ export default function AppearanceStudio({ currentPreset = "violet", onPreviewPr
     </div>
     {options.map(option => <div key={option.id} role="tabpanel" id={`studio-panel-${option.id}`} aria-labelledby={`studio-tab-${option.id}`} hidden={tab !== option.id} tabIndex={0} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
       {option.id === "presets" ? <>
-        <p className="mb-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Chọn bộ màu để xem thử trên khung chat. Áp dụng để giữ màu đến khi tải lại trang. Violet trở về màu mặc định.</p>
-        <div className="appearance-options">{presets.map(preset => <PresetCard key={preset.id} preset={preset} selected={selectedPreset === preset.id} current={currentPreset === preset.id} onClick={() => setSelectedPreset(preset.id)} />)}</div>
-      </> : <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-700">
-        <OptionPreview kind={option.id} />
+        <p className="mb-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Chọn bộ màu để xem thử. Nhấn Áp dụng để lưu vào tài khoản.</p>
+        <div className="appearance-options">{presets.map(preset => <PresetCard key={preset.id} preset={preset} saving={saving} selected={selectedPreset === preset.id} current={currentPreset === preset.id} onClick={() => { setSelectedPreset(preset.id); setSaveError(""); setSaved(false); }} />)}</div>
+      </> : option.id === "custom" ? null : <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-700">
+        <OptionPreview />
         <div className="p-5"><h4 className="font-semibold">{option.subtitle}</h4><p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{option.description}</p><p className="mt-4 text-xs text-violet-600 dark:text-violet-300">Tính năng này đang được phát triển.</p></div>
       </div>}
     </div>)}
-    {tab === "presets" && <div className="mt-6 flex justify-end border-t border-zinc-200 pt-4 dark:border-zinc-700">
-      <button type="button" disabled={selectedPreset === currentPreset} onClick={() => onApplyPreset?.(selectedPreset)} className="cursor-pointer rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-zinc-900">Áp dụng</button>
+    {tab === "presets" && <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-700" aria-busy={saving}>
+      {saveError && <p role="alert" className="mr-auto text-sm text-red-600 dark:text-red-400">{saveError}</p>}
+      {saved && <p role="status" className="mr-auto text-sm text-emerald-600 dark:text-emerald-400">Đã lưu giao diện.</p>}
+      <button type="button" disabled={saving || selectedPreset === currentPreset} onClick={applyPreset} className="cursor-pointer rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-zinc-900">{saving ? "Đang lưu…" : "Áp dụng"}</button>
     </div>}
   </div>;
 }

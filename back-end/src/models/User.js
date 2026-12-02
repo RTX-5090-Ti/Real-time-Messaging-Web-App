@@ -1,4 +1,10 @@
 import mongoose from "mongoose";
+import { presetIds, defaultAppearance } from "../utils/appearance.js";
+
+const appearanceSchema = new mongoose.Schema({
+  type: { type: String, enum: ["preset"], required: true },
+  presetId: { type: String, enum: presetIds, required: true },
+}, { _id: false });
 
 const userSchema = new mongoose.Schema(
   {
@@ -11,6 +17,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
     },
     passwordHash: { type: String, required: true },
+    appearance: { type: appearanceSchema, default: defaultAppearance },
     role: { type: String, enum: ["user", "admin"], default: "user" },
     // Danh sách bạn đã accept
     friends: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],

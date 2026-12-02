@@ -16,11 +16,11 @@ const mocks = vi.hoisted(() => {
     off: vi.fn((event, fn) => listeners.get(event)?.delete(fn)),
     emit: vi.fn(), timeout: vi.fn(), connect: vi.fn(), disconnect: vi.fn(),
   };
-  return { socket, listeners, get: vi.fn(), post: vi.fn(),
+  return { socket, listeners, get: vi.fn(), post: vi.fn(), patch: vi.fn(),
     dispatch: (event, payload) => { for (const fn of listeners.get(event) || []) fn(payload); } };
 });
 vi.mock("../src/socket/socket.js", () => ({ socket: mocks.socket }));
-vi.mock("../src/api/axios.js", () => ({ api: { get: mocks.get, post: mocks.post } }));
+vi.mock("../src/api/axios.js", () => ({ api: { get: mocks.get, post: mocks.post, patch: mocks.patch } }));
 
 const me = { id: "a".repeat(24), name: "Alpha", email: "alpha@example.test" };
 const friend = { id: "b".repeat(24), name: "Bravo" };
@@ -47,6 +47,7 @@ beforeEach(() => {
     throw new Error(`Unexpected request: ${path}`);
   });
   mocks.post.mockReset();
+  mocks.patch.mockReset();
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })));
   Element.prototype.scrollTo = vi.fn();
@@ -61,6 +62,31 @@ function useHistoryHarness(activeChatId = cid) {
 }
 
 describe("chat page after login", () => {
+  it("restores saved appearance and persists only Apply before loading it again", async () => {
+    let saved = { type: "preset", presetId: "mint" };
+    const normal = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation(path => path === "/auth/me"
+      ? Promise.resolve({ data: { user: { ...me, appearance: saved } } }) : normal(path));
+    mocks.patch.mockImplementation(async (path, body) => {
+      expect(path).toBe("/users/me/appearance");
+      saved = body;
+      return { data: { appearance: saved } };
+    });
+    const view = render(<MemoryRouter><ChatPage /></MemoryRouter>);
+    await screen.findByText("History message");
+    expect(document.querySelector(".chat-app-shell").dataset.appearance).toBe("mint");
+    fireEvent.click(screen.getByTitle("Settings"));
+    fireEvent.click(screen.getByRole("button", { name: "Tuỳ chỉnh trò chuyện" }));
+    fireEvent.click(screen.getByRole("button", { name: "Chọn Rose" }));
+    expect(mocks.patch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    await screen.findByText("Đã lưu giao diện.");
+    expect(mocks.patch).toHaveBeenCalledWith("/users/me/appearance", { type: "preset", presetId: "rose" });
+    view.unmount();
+    render(<MemoryRouter><ChatPage /></MemoryRouter>);
+    await screen.findByText("History message");
+    expect(document.querySelector(".chat-app-shell").dataset.appearance).toBe("rose");
+  });
   it("opens settings with theme choices and an embedded editable profile", async () => {
     render(<MemoryRouter><ChatPage /></MemoryRouter>);
     await screen.findByText("History message");

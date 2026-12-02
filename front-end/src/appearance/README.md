@@ -24,9 +24,12 @@ selectors or color literals to component styling.
   colors; a future avatar color editor should replace that adapter.
 - Violet intentionally falls back to the original app styles. Unknown IDs do the
   same. Ocean, Mint, Rose, Sunset and Slate use the shared palette contract. All six preset cards are available, including the original Violet fallback.
-- Applied and preview state live in React memory. Preview is discarded when
-  leaving Studio/closing Settings; Apply keeps the choice until reload. No API or
-  browser storage writes are performed.
+- Preview lives in React memory and is discarded when leaving Studio/closing
+  Settings. Apply PATCHes `/users/me/appearance` with `{ type: "preset", presetId }`.
+  Only a successful response updates the current account selection; errors allow
+  retry. Bootstrap restores it from `/auth/me`. No browser storage writes occur.
+  Existing accounts default to Violet. Public profile endpoints omit appearance.
+  Custom/Themes payloads are rejected until those features are implemented.
 
 Status colors (error/delete, success, presence), uploaded media and decorative
 preset previews remain independent of appearance colors. The scoped utility

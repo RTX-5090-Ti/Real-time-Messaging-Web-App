@@ -8,6 +8,7 @@ import {
   getUserById,
   updateMe,
   updateMyAvatar,
+  updateMyAppearance,
 } from "../controllers/user.controller.js";
 import { uploadSingle } from "../middlewares/upload.middleware.js";
 
@@ -19,6 +20,7 @@ router.get("/search", requireAuth, searchUserByEmail);
 //  profile
 router.get("/me", requireAuth, getMe);
 router.patch("/me", requireAuth, updateMe);
+router.patch("/me/appearance", requireAuth, updateMyAppearance);
 router.patch("/me/avatar", requireAuth, httpLimit(limitUpload), uploadSingle, updateMyAvatar);
 
 router.get("/:id", requireAuth, getUserById);

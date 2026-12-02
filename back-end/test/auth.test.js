@@ -79,6 +79,35 @@ test("session authentication and refresh integration", { skip: process.env.CHAT_
     assert.equal(signup.status, 201);
     const userId = signup.data.user.id;
 
+    await t.test("appearance persists per account, validates presets and defaults legacy accounts", async () => {
+      const pair = signup.pair;
+      const read = () => request("/auth/me", pair, { method: "GET" });
+      assert.deepEqual((await read()).data.user.appearance, { type: "preset", presetId: "violet" });
+      const patch = (body, credentials = pair, origin) => request("/users/me/appearance", credentials,
+        { method: "PATCH", body, ...(origin ? { origin } : {}) });
+      assert.equal((await patch({ type: "preset", presetId: "ocean" }, null)).status, 401);
+      assert.equal((await patch({ type: "preset", presetId: "ocean" }, pair, "https://evil.example")).status, 403);
+      for (const body of [{ type: "custom", presetId: "ocean" }, { type: "preset", presetId: "invalid" },
+        { type: "preset", presetId: { $ne: null } }, { type: "preset", presetId: "ocean", userId: "someone-else" }, {}])
+        assert.equal((await patch(body)).status, 400);
+      for (const presetId of ["ocean", "mint", "rose", "sunset", "slate", "violet"]) {
+        const appearance = { type: "preset", presetId };
+        assert.equal((await patch(appearance)).status, 200);
+        assert.deepEqual((await read()).data.user.appearance, appearance);
+        assert.deepEqual((await request("/users/me", pair, { method: "GET" })).data.user.appearance, appearance);
+      }
+      await patch({ type: "preset", presetId: "mint" });
+      const newSession = await createSession(userId);
+      assert.equal((await request("/auth/me", newSession, { method: "GET" })).data.user.appearance.presetId, "mint");
+      const foreign = await User.create({ name: "Other", email: "appearance-other@example.test", passwordHash: "unused" });
+      const foreignPair = await createSession(foreign._id);
+      await patch({ type: "preset", presetId: "rose" }, foreignPair);
+      assert.equal((await read()).data.user.appearance.presetId, "mint");
+      const publicProfile = await request(`/users/${userId}`, foreignPair, { method: "GET" });
+      assert.equal(publicProfile.data.user.appearance, undefined);
+      await User.collection.updateOne({ _id: new mongoose.Types.ObjectId(userId) }, { $unset: { appearance: 1 } });
+      assert.equal((await read()).data.user.appearance.presetId, "violet");
+    });
     await t.test("register issues short access and 7-day opaque refresh; DB stores hashes only", async () => {
       const decoded = verifyToken(signup.pair.accessToken);
       assert.equal(decoded.exp - decoded.iat, 900);

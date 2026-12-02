@@ -86,6 +86,7 @@ export function useChatBootstrap({ navigate }) {
           avatar: meData.avatarUrl || avatarFromName(meData.name),
           role: meData.role,
           email: meData.email,
+          appearance: meData.appearance || { type: "preset", presetId: "violet" },
 
           // profile
           gender: meData.gender || "",

@@ -1,5 +1,6 @@
 import { authenticateAccess } from "../services/session.service.js";
 import User from "../models/User.js";
+import { safeAppearance } from "../utils/appearance.js";
 
 // Bảo vệ route (chỉ user hợp lệ mới vào được API)
 export async function requireAuth(req, res, next) {
@@ -11,7 +12,7 @@ export async function requireAuth(req, res, next) {
     const decoded = await authenticateAccess(token);
     req.auth = decoded;
     const user = await User.findById(decoded.sub).select(
-      "_id name email role gender dob avatar"
+      "_id name email role gender dob avatar appearance"
     );
     if (!user) return res.status(401).send({ message: "User  không tồn tại" });
 
@@ -25,6 +26,7 @@ export async function requireAuth(req, res, next) {
       gender: user.gender || null,
       dob: user.dob || null,
       avatarUrl: user.avatar?.url || null,
+      appearance: safeAppearance(user.appearance),
     };
     next();
   } catch (error) {
