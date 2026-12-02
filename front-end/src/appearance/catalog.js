@@ -3,6 +3,9 @@
 export const ocean = Object.freeze({
   id: "ocean", kind: "preset",
   light: Object.freeze({
+    "workspace-panel": "#f8fcff",
+    "workspace-canvas": "#eff8ff",
+    "workspace-header": "#f8fcff",
     "panel": "#f8fcff",
     "inset": "#eff8ff",
     "soft": "#e0f2fe",
@@ -33,6 +36,9 @@ export const ocean = Object.freeze({
     "avatar-filter": "hue-rotate(-55deg)"
 }),
   dark: Object.freeze({
+    "workspace-panel": "#0d2132",
+    "workspace-canvas": "#0a1929",
+    "workspace-header": "#0d2132",
     "panel": "#0d2132",
     "inset": "#142c40",
     "soft": "#153c55",
@@ -343,7 +349,11 @@ export function createAppearance({ id, kind = "custom", light = {}, dark = {} },
       if (!appearanceTokenNames.includes(key) || typeof value !== "string" || !value.trim() || /[;{}]|url\s*\(/i.test(value))
         throw new Error(`Invalid appearance token: ${key}`);
     }
-    modes[mode] = Object.freeze({ ...base[mode], ...overrides });
+    const palette = { ...base[mode], ...overrides };
+    // Presets retain their opaque surfaces; Custom can vary workspace alpha only.
+    for (const [target, source] of Object.entries({ "workspace-panel": "panel", "workspace-canvas": "canvas", "workspace-header": "panel" }))
+      palette[target] = overrides[target] ?? overrides[source] ?? base[mode][target];
+    modes[mode] = Object.freeze(palette);
   }
   return Object.freeze({ id, kind, ...modes });
 }

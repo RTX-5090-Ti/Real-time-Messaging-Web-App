@@ -301,11 +301,18 @@ export default function Sidebar({
 
   const [themeMode, setThemeMode] = useState(() => {
     try {
-      return localStorage.getItem(THEME_KEY) || "system";
+      return me?.appearance?.type === "custom" ? me.appearance.mode : localStorage.getItem(THEME_KEY) || "system";
     } catch {
       return "system";
     }
   });
+
+  const savedModeKey = `${me?.id}:${me?.appearance?.type}:${me?.appearance?.hue}:${me?.appearance?.opacity}:${me?.appearance?.mode}`;
+  const [previousModeKey, setPreviousModeKey] = useState(savedModeKey);
+  if (previousModeKey !== savedModeKey) {
+    setPreviousModeKey(savedModeKey);
+    if (me?.appearance?.type === "custom") setThemeMode(me.appearance.mode);
+  }
 
   useEffect(() => {
     applyTheme(themeMode);

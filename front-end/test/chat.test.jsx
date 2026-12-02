@@ -62,6 +62,56 @@ function useHistoryHarness(activeChatId = cid) {
 }
 
 describe("chat page after login", () => {
+  it("applies Custom to chat and settings, syncs mode and restores after reload", async () => {
+    let saved = { type: "preset", presetId: "mint" };
+    const normal = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation(path => path === "/auth/me"
+      ? Promise.resolve({ data: { user: { ...me, appearance: saved } } }) : normal(path));
+    mocks.patch.mockImplementation(async (path, body) => {
+      expect(path).toBe("/users/me/appearance");
+      saved = body;
+      return { data: { appearance: saved } };
+    });
+    const view = render(<MemoryRouter><ChatPage /></MemoryRouter>);
+    await screen.findByText("History message");
+    fireEvent.click(screen.getByTitle("Settings"));
+    fireEvent.click(screen.getByRole("button", { name: "Tuỳ chỉnh trò chuyện" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Custom" }));
+    fireEvent.change(screen.getByRole("slider", { name: "Color Style" }), { target: { value: "130" } });
+    fireEvent.change(screen.getByRole("slider", { name: "Background Opacity" }), { target: { value: "70" } });
+    fireEvent.click(screen.getByRole("button", { name: "Dark Mode" }));
+    expect(mocks.patch).not.toHaveBeenCalled();
+    expect(document.querySelector(".chat-app-shell").dataset.appearance).toBe("mint");
+    fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    await screen.findByText("Đã lưu giao diện.");
+    expect(saved).toEqual({ type: "custom", hue: 130, opacity: 70, mode: "dark" });
+    const shell = document.querySelector(".chat-app-shell");
+    expect(shell.dataset.appearance).toBe("custom");
+    const portal = screen.getByRole("dialog", { name: "Settings" }).parentElement;
+    expect(portal.dataset.appearance).toBe("custom");
+    expect(portal.style.getPropertyValue("--appearance-dark-panel")).toBe(shell.style.getPropertyValue("--appearance-dark-panel"));
+    await waitFor(() => expect(localStorage.getItem("theme_mode")).toBe("dark"));
+    fireEvent.click(screen.getByRole("button", { name: "Giao diện" }));
+    expect(screen.getByRole("radio", { name: /Dark/ }).checked).toBe(true);
+    view.unmount();
+    localStorage.clear();
+    render(<MemoryRouter><ChatPage /></MemoryRouter>);
+    await screen.findByText("History message");
+    expect(document.querySelector(".chat-app-shell").dataset.appearance).toBe("custom");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    fireEvent.click(screen.getByTitle("Settings"));
+    fireEvent.click(screen.getByRole("button", { name: "Tuỳ chỉnh trò chuyện" }));
+    expect(document.querySelector(".chat-app-shell").dataset.appearance).toBe("custom");
+    fireEvent.click(screen.getByRole("tab", { name: "Custom" }));
+    expect(screen.getByRole("slider", { name: "Color Style" }).value).toBe("130");
+    expect(screen.getByRole("slider", { name: "Background Opacity" }).value).toBe("70");
+    fireEvent.click(screen.getByRole("tab", { name: "Presets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Chọn Ocean" }));
+    fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    await screen.findByText("Đã lưu giao diện.");
+    expect(saved).toEqual({ type: "preset", presetId: "ocean" });
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+  });
   it("restores saved appearance and persists only Apply before loading it again", async () => {
     let saved = { type: "preset", presetId: "mint" };
     const normal = mocks.get.getMockImplementation();

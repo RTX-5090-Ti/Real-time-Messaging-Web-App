@@ -1,14 +1,14 @@
 export const DEFAULT_CUSTOM_THEME = Object.freeze({ hue: 265, opacity: 85, borderRadius: 16, mode: "light" });
 
-// Isolated preview only: never used by appearanceBoundary or persistence.
+// Shared color generator for the live preview and applied Custom palette.
 export function createCustomPreview(theme) {
   const h = Math.min(359, Math.max(0, Number(theme.hue) || 0));
   const alpha = Math.min(100, Math.max(20, Number(theme.opacity) || 20)) / 100;
   const radius = Math.min(30, Math.max(0, Number(theme.borderRadius) || 0));
   const dark = theme.mode === "dark";
-  const color = (s, l, a = 1, hue = h) => `hsl(${hue} ${s}% ${l}% / ${a})`;
+  const color = (s, l, a = 1) => `hsl(${h} ${s}% ${l}% / ${a})`;
   return {
-    "--preview-app-background": `linear-gradient(125deg, ${color(55, dark ? 18 : 85)}, ${color(60, dark ? 26 : 72, 1, (h + 35) % 360)})`,
+    "--preview-app-background": `linear-gradient(125deg, ${color(55, dark ? 18 : 85)}, ${color(60, dark ? 26 : 72)})`,
     "--preview-navigation-bg": color(35, dark ? 9 : 84, alpha),
     "--preview-sidebar-bg": color(30, dark ? 12 : 97, alpha),
     "--preview-chat-bg": color(25, dark ? 10 : 94, alpha),

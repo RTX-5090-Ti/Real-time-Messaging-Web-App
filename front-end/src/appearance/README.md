@@ -15,7 +15,14 @@ selectors or color literals to component styling.
   Ocean by default, or pass a different complete definition as the second argument.
 - Preset, Custom and Theme definitions use the same contract (`kind` is metadata).
   Add a completed preset to `appearanceCatalog` and its card to the Studio list.
-  Custom/Themes editors and persistence are not implemented yet.
+  Custom uses `customAppearance.js` to generate the same complete token set from
+  the editor color generator. Themes are not implemented yet.
+- `workspace-panel`, `workspace-canvas`, and `workspace-header` apply opacity only
+  to the sidebar, message area, and chat header/composer. Their parent containers
+  stay transparent so alpha is composited once over the app background. Generic
+  `panel`/`inset` colors stay opaque for popups, profiles, Settings and menus;
+  modal backdrops must never tint those surfaces through user-controlled alpha.
+  Presets default workspace colors to their original panel/canvas colors.
 - `app-background` currently accepts trusted gradients/colors. Translucent panel
   colors can use rgba. Image assets, blur controls and effects need dedicated
   implementation later; arbitrary image URLs are rejected by this contract.
@@ -27,9 +34,14 @@ selectors or color literals to component styling.
 - Preview lives in React memory and is discarded when leaving Studio/closing
   Settings. Apply PATCHes `/users/me/appearance` with `{ type: "preset", presetId }`.
   Only a successful response updates the current account selection; errors allow
-  retry. Bootstrap restores it from `/auth/me`. No browser storage writes occur.
+  retry. Bootstrap restores it from `/auth/me`.
   Existing accounts default to Violet. Public profile endpoints omit appearance.
-  Custom/Themes payloads are rejected until those features are implemented.
+  Custom PATCHes `{ type: "custom", hue, opacity, mode }`: integer hue 0?359,
+  integer opacity 20?100, mode light/dark. No arbitrary CSS is stored. Its editor
+  stays local until Apply succeeds, then all shared surfaces use the generated
+  palette. The saved mode syncs to Appearance on Apply and initial account load;
+  the existing browser mode preference remains available afterwards. Presets do
+  not override the mode. Themes payloads remain unsupported.
 
 Status colors (error/delete, success, presence), uploaded media and decorative
 preset previews remain independent of appearance colors. The scoped utility

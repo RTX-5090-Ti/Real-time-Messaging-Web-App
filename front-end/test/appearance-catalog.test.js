@@ -1,6 +1,48 @@
 import css from "../src/components/chat/chatAppearance.css?raw";
 import { expect, it } from "vitest";
 import { appearanceBoundary, appearanceCatalog, appearanceTokenNames, createAppearance, isAppearanceAvailable, ocean } from "../src/appearance/catalog.js";
+import { createCustomAppearance } from "../src/appearance/customAppearance.js";
+import { createCustomPreview } from "../src/appearance/customPreview.js";
+
+it("limits Custom opacity to workspace surfaces and keeps popup colors opaque", () => {
+  for (const mode of ["light", "dark"]) {
+    const low = createCustomAppearance({ hue: 215, opacity: 20 })[mode];
+    const full = createCustomAppearance({ hue: 215, opacity: 100 })[mode];
+    for (const token of ["workspace-panel", "workspace-canvas", "workspace-header"]) {
+      expect(low[token]).toContain("/ 0.2)");
+      expect(full[token]).toContain("/ 1)");
+    }
+    for (const token of ["panel", "inset", "canvas", "input", "incoming", "outgoing", "text", "muted", "app-background"]) {
+      expect(low[token]).toBe(full[token]);
+    }
+    expect(low.panel).toContain("/ 1)");
+    expect(low.inset).toContain("/ 1)");
+  }
+  for (const preset of Object.values(appearanceCatalog)) {
+    for (const mode of ["light", "dark"]) {
+      expect(preset[mode]["workspace-panel"]).toBe(preset[mode].panel);
+      expect(preset[mode]["workspace-canvas"]).toBe(preset[mode].canvas);
+      expect(preset[mode]["workspace-header"]).toBe(preset[mode].panel);
+    }
+  }
+});
+
+it("generates complete Custom palettes with the same background and message colors as preview", () => {
+  for (const hue of [0, 60, 130, 240, 359]) {
+    for (const opacity of [20, 85, 100]) {
+      const custom = createCustomAppearance({ hue, opacity });
+      expect(appearanceBoundary(custom)["data-appearance"]).toBe("custom");
+      for (const mode of ["light", "dark"]) {
+        const preview = createCustomPreview({ hue, opacity, mode });
+        expect(Object.keys(custom[mode]).sort()).toEqual([...appearanceTokenNames].sort());
+        expect(custom[mode]["app-background"]).toBe(preview["--preview-app-background"]);
+        expect(custom[mode]["workspace-panel"]).toBe(preview["--preview-sidebar-bg"]);
+        expect(custom[mode].outgoing).toBe(preview["--preview-sent-message-bg"]);
+        expect(custom[mode]["workspace-canvas"]).toBe(preview["--preview-chat-bg"]);
+      }
+    }
+  }
+});
 
 function luminance(hex) {
   const full = hex.length === 4 ? `#${[...hex.slice(1)].map(c => c + c).join("")}` : hex;

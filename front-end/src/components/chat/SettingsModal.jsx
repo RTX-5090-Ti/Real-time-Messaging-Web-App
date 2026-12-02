@@ -65,7 +65,10 @@ export default function SettingsModal({ onClose, themeMode, setThemeMode, me, se
               </label>)}</div>
               <p className="mt-5 text-xs text-zinc-500 dark:text-zinc-400">Thay đổi được áp dụng ngay và lưu trên trình duyệt này.</p>
             </fieldset> : section === "profile" ? <ProfileModal open embedded me={me} setMe={setMe} /> : section === "security" ? <SecuritySettings /> : (
-              <AppearanceStudio currentPreset={appearancePreset} onPreviewPreset={onPreviewPreset} onApplyPreset={onApplyPreset} />
+              <AppearanceStudio currentPreset={typeof appearancePreset === "string" ? appearancePreset : "custom"}
+                currentMode={themeMode} currentCustom={me?.appearance?.type === "custom" ? me.appearance : null}
+                onPreviewPreset={onPreviewPreset} onApplyPreset={onApplyPreset}
+                onApplyCustom={async selection => { await onApplyPreset(selection); setThemeMode(selection.mode); }} />
             )}
           </section>
         </div>

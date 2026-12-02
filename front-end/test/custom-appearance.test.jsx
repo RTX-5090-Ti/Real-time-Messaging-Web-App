@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import CustomAppearanceEditor from "../src/components/chat/CustomAppearanceEditor.jsx";
 import AppearanceStudio from "../src/components/chat/AppearanceStudio.jsx";
 import { DEFAULT_CUSTOM_THEME, createCustomPreview } from "../src/appearance/customPreview.js";
@@ -11,39 +11,55 @@ it("updates all preview parameters, preserves values across modes and resets loc
   render(<CustomAppearanceEditor />);
   expect(slider("Color Style").value).toBe("265");
   expect(slider("Background Opacity").value).toBe("85");
-  expect(slider("Border Radius").value).toBe("16");
   fireEvent.change(slider("Color Style"), { target: { value: "130" } });
   fireEvent.change(slider("Background Opacity"), { target: { value: "20" } });
-  fireEvent.change(slider("Border Radius"), { target: { value: "0" } });
   expect(preview().style.getPropertyValue("--preview-sidebar-bg")).toContain("/ 0.2");
-  expect(preview().style.getPropertyValue("--preview-border-radius")).toBe("0px");
+  expect(preview().style.getPropertyValue("--preview-border-radius")).toBe("16px");
   const light = preview().style.getPropertyValue("--preview-text-primary");
   fireEvent.click(screen.getByRole("button", { name: "Dark Mode" }));
   expect(slider("Color Style").value).toBe("130");
   expect(slider("Background Opacity").value).toBe("20");
-  expect(slider("Border Radius").value).toBe("0");
   expect(preview().style.getPropertyValue("--preview-text-primary")).not.toBe(light);
   expect(preview().style.opacity).toBe("");
   fireEvent.click(screen.getByRole("button", { name: "Reset customization" }));
   expect(slider("Color Style").value).toBe("265");
   expect(slider("Background Opacity").value).toBe("85");
-  expect(slider("Border Radius").value).toBe("16");
   expect(screen.getByRole("button", { name: "Light Mode" }).getAttribute("aria-pressed")).toBe("true");
 });
-it("opens the editor, keeps changes isolated and returns to Studio with Back", () => {
+it("keeps tabs visible and preserves local Custom edits across tab switches", () => {
   const showPreview = vi.fn(), apply = vi.fn();
   render(<AppearanceStudio currentPreset="mint" onPreviewPreset={showPreview} onApplyPreset={apply} />);
   fireEvent.click(screen.getByRole("tab", { name: "Custom" }));
   expect(screen.getByRole("heading", { name: "Custom Theme Editor" })).toBeTruthy();
-  expect(screen.queryByRole("tablist")).toBeNull();
+  expect(screen.getByRole("tablist")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
   showPreview.mockClear();
   fireEvent.change(slider("Color Style"), { target: { value: "359" } });
   fireEvent.click(screen.getByRole("button", { name: "Dark Mode" }));
   expect(showPreview).not.toHaveBeenCalled();
   expect(apply).not.toHaveBeenCalled();
-  expect(screen.queryByRole("button", { name: /Save|Apply/ })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect(screen.getByRole("button", { name: "Áp dụng" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: "Presets" }));
   expect(screen.getByRole("heading", { name: "Appearance Studio" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: "Themes" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Custom" }));
+  expect(slider("Color Style").value).toBe("359");
+  expect(screen.getByRole("button", { name: "Dark Mode" }).getAttribute("aria-pressed")).toBe("true");
+});
+it("retains the draft after a failed save and prevents duplicate submissions", async () => {
+  let reject;
+  const onApply = vi.fn().mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; })).mockResolvedValueOnce(undefined);
+  render(<CustomAppearanceEditor onApply={onApply} />);
+  fireEvent.change(slider("Color Style"), { target: { value: "180" } });
+  fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+  fireEvent.click(screen.getByRole("button", { name: "Đang lưu…" }));
+  expect(onApply).toHaveBeenCalledTimes(1);
+  await act(async () => reject(new Error("offline")));
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(slider("Color Style").value).toBe("180");
+  fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+  await screen.findByText("Đã lưu giao diện.");
+  expect(onApply).toHaveBeenLastCalledWith({ type: "custom", hue: 180, opacity: 85, mode: "light" });
 });
 it("uses background alpha only and clamps parameters to supported bounds", () => {
   for (const mode of ["light", "dark"]) {

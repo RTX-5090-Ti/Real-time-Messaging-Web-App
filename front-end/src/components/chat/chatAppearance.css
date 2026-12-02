@@ -1,5 +1,8 @@
 /* Mode-independent component styles. Color values live in appearance/catalog.js. */
 [data-appearance] {
+  --appearance-workspace-panel: var(--appearance-light-workspace-panel);
+  --appearance-workspace-canvas: var(--appearance-light-workspace-canvas);
+  --appearance-workspace-header: var(--appearance-light-workspace-header);
   --appearance-panel: var(--appearance-light-panel);
   --appearance-inset: var(--appearance-light-inset);
   --appearance-soft: var(--appearance-light-soft);
@@ -30,6 +33,9 @@
   --appearance-avatar-filter: var(--appearance-light-avatar-filter);
 }
 .dark [data-appearance] {
+  --appearance-workspace-panel: var(--appearance-dark-workspace-panel);
+  --appearance-workspace-canvas: var(--appearance-dark-workspace-canvas);
+  --appearance-workspace-header: var(--appearance-dark-workspace-header);
   --appearance-panel: var(--appearance-dark-panel);
   --appearance-inset: var(--appearance-dark-inset);
   --appearance-soft: var(--appearance-dark-soft);
@@ -79,17 +85,20 @@
   background: var(--appearance-app-background);
 }
 [data-appearance] .chat-navigation { background: var(--appearance-navigation); }
-[data-appearance] .chat-sidebar,
-[data-appearance] .chat-sidebar-header,
 [data-appearance] .chat-header,
-[data-appearance] .chat-search-panel,
 [data-appearance] .chat-pinned-bar,
 [data-appearance] .chat-composer {
-  background-color: var(--appearance-panel);
+  background-color: var(--appearance-workspace-header);
   border-color: var(--appearance-border);
 }
-[data-appearance] .chat-main,
-[data-appearance] .chat-message-pane { background-color: var(--appearance-canvas); }
+/* One translucent background per workspace region, never behind dialogs. */
+[data-appearance] .chat-workspace,
+[data-appearance] .chat-main { background-color: transparent; }
+[data-appearance] .chat-sidebar { background-color: var(--appearance-workspace-panel); border-color: var(--appearance-border); }
+[data-appearance] .chat-sidebar-header,
+[data-appearance] .chat-appearance-panel.chat-sidebar-search,
+[data-appearance] .chat-search-panel { background-color: transparent; border-color: var(--appearance-border); }
+[data-appearance] .chat-message-pane { background-color: var(--appearance-workspace-canvas); }
 [data-appearance] .chat-conversation-row:hover { background-color: var(--appearance-soft); }
 [data-appearance] .chat-conversation-selected {
   background-color: var(--appearance-soft);

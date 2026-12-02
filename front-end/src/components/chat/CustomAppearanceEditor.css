@@ -1,7 +1,7 @@
-.custom-theme-editor { container-type: inline-size; animation: cte-enter 160ms ease-out; }
+.custom-theme-editor { container-type: inline-size; }
 .custom-theme-editor svg { width: 18px; height: 18px; flex-shrink: 0; }
 .cte-editor-header { margin-bottom: 24px; }
-.cte-editor-header h3 { margin-top: 18px; font-size: 24px; font-weight: 650; letter-spacing: -.025em; }
+.cte-editor-header h3 { margin-top: 0; font-size: 24px; font-weight: 650; letter-spacing: -.025em; }
 .cte-editor-header > p { margin-top: 6px; font-size: 13px; color: #71717a; }
 .cte-back, .cte-reset { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 550; border-radius: 10px; }
 .cte-back { color: #7c3aed; padding: 6px 8px; margin-left: -8px; }
@@ -67,11 +67,11 @@
 .cte-row > div { min-width: 0; flex: 1; }
 .cte-row strong, .cte-row p { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cte-row strong { font-size: .85em; }.cte-row p, .cte-row > small { font-size: .7em; color: var(--preview-text-secondary); }
-.cte-chat { display: flex; flex-direction: column; min-width: 0; background: var(--preview-chat-bg); }
+.cte-chat { display: flex; flex-direction: column; min-width: 0; background: transparent; }
 .cte-chat-header { display: flex; align-items: center; gap: .8em; padding: .9em 1em; background: var(--preview-header-bg); border-bottom: 1px solid var(--preview-border-color); }
 .cte-chat-header strong { font-size: 1em; }.cte-chat-header p { font-size: .75em; color: var(--preview-text-secondary); }
 .cte-chat-header .cte-tools { margin-left: auto; }
-.cte-messages { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1em; padding: 1em 1.3em; }
+.cte-messages { background: var(--preview-chat-bg); flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1em; padding: 1em 1.3em; }
 .cte-day { align-self: center; font-size: .7em; color: var(--preview-text-secondary); }
 .cte-message { max-width: 88%; }.cte-message p { padding: .75em 1em; border-radius: var(--preview-border-radius); background: var(--preview-received-message-bg); font-size: .9em; }
 .cte-message time { display: block; margin-top: .3em; font-size: .65em; color: var(--preview-text-secondary); }

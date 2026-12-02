@@ -61,7 +61,7 @@ function PresetCard({ preset, selected, current, saving, onClick }) {
   </button>;
 }
 
-export default function AppearanceStudio({ currentPreset = "violet", onPreviewPreset, onApplyPreset }) {
+export default function AppearanceStudio({ currentPreset = "violet", currentCustom = null, currentMode, onPreviewPreset, onApplyPreset, onApplyCustom }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -81,7 +81,13 @@ export default function AppearanceStudio({ currentPreset = "violet", onPreviewPr
     }
   }
   const [tab, setTab] = useState("presets");
-  const [selectedPreset, setSelectedPreset] = useState(currentPreset);
+  const [direction, setDirection] = useState(1);
+  function changeTab(next) {
+    if (next === tab) return;
+    setDirection(options.findIndex(item => item.id === next) > options.findIndex(item => item.id === tab) ? 1 : -1);
+    setTab(next);
+  }
+  const [selectedPreset, setSelectedPreset] = useState(currentPreset === "custom" ? null : currentPreset);
   useEffect(() => {
     onPreviewPreset?.(tab === "presets" ? selectedPreset : null);
     // Leaving the section or closing Settings discards any uncommitted preview.
@@ -96,11 +102,10 @@ export default function AppearanceStudio({ currentPreset = "violet", onPreviewPr
     else if (event.key === "End") next = options.length - 1;
     else return;
     event.preventDefault();
-    setTab(options[next].id);
+    changeTab(options[next].id);
     tabRefs.current[next]?.focus();
   }
 
-  if (tab === "custom") return <CustomAppearanceEditor onBack={() => { setTab("presets"); requestAnimationFrame(() => tabRefs.current[1]?.focus()); }} />;
 
   return <div className="appearance-studio">
     <header className="mb-7">
@@ -108,21 +113,24 @@ export default function AppearanceStudio({ currentPreset = "violet", onPreviewPr
       <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">Personalize your chat experience, your way.</p>
     </header>
     <div role="tablist" aria-label="Tuỳ chỉnh trò chuyện" className="mb-6 grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
-      {options.map((option, index) => <button key={option.id} ref={node => { tabRefs.current[index] = node; }} type="button" role="tab" id={`studio-tab-${option.id}`} aria-controls={`studio-panel-${option.id}`} aria-selected={tab === option.id} tabIndex={tab === option.id ? 0 : -1} onClick={() => setTab(option.id)} onKeyDown={event => navigateTabs(event, index)} className={`flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-1 py-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:text-sm ${tab === option.id ? "bg-white text-violet-700 shadow-sm dark:bg-zinc-700 dark:text-violet-300" : "text-zinc-500 hover:text-violet-600 dark:text-zinc-400 dark:hover:text-violet-300"}`}><span className="hidden sm:inline-flex"><StudioIcon name={option.id} className="size-4" /></span>{option.title}</button>)}
+      {options.map((option, index) => <button key={option.id} ref={node => { tabRefs.current[index] = node; }} type="button" role="tab" id={`studio-tab-${option.id}`} aria-controls={`studio-panel-${option.id}`} aria-selected={tab === option.id} tabIndex={tab === option.id ? 0 : -1} onClick={() => changeTab(option.id)} onKeyDown={event => navigateTabs(event, index)} className={`flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-1 py-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:text-sm ${tab === option.id ? "bg-white text-violet-700 shadow-sm dark:bg-zinc-700 dark:text-violet-300" : "text-zinc-500 hover:text-violet-600 dark:text-zinc-400 dark:hover:text-violet-300"}`}><span className="hidden sm:inline-flex"><StudioIcon name={option.id} className="size-4" /></span>{option.title}</button>)}
     </div>
-    {options.map(option => <div key={option.id} role="tabpanel" id={`studio-panel-${option.id}`} aria-labelledby={`studio-tab-${option.id}`} hidden={tab !== option.id} tabIndex={0} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+    <div className="appearance-panel-viewport" style={{ "--tab-slide-from": `${direction * 28}px` }}>
+    {options.map(option => <div key={option.id} role="tabpanel" id={`studio-panel-${option.id}`} aria-labelledby={`studio-tab-${option.id}`} hidden={tab !== option.id} tabIndex={0} className="appearance-tab-panel rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
       {option.id === "presets" ? <>
         <p className="mb-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Chọn bộ màu để xem thử. Nhấn Áp dụng để lưu vào tài khoản.</p>
         <div className="appearance-options">{presets.map(preset => <PresetCard key={preset.id} preset={preset} saving={saving} selected={selectedPreset === preset.id} current={currentPreset === preset.id} onClick={() => { setSelectedPreset(preset.id); setSaveError(""); setSaved(false); }} />)}</div>
-      </> : option.id === "custom" ? null : <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-700">
+    <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-700" aria-busy={saving}>
+      {saveError && <p role="alert" className="mr-auto text-sm text-red-600 dark:text-red-400">{saveError}</p>}
+      {saved && <p role="status" className="mr-auto text-sm text-emerald-600 dark:text-emerald-400">Đã lưu giao diện.</p>}
+      <button type="button" disabled={saving || !selectedPreset || selectedPreset === currentPreset} onClick={applyPreset} className="cursor-pointer rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-zinc-900">{saving ? "Đang lưu…" : "Áp dụng"}</button>
+    </div>
+      </> : option.id === "custom" ? <CustomAppearanceEditor currentMode={currentMode} currentCustom={currentCustom} onApply={onApplyCustom} /> : <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-700">
         <OptionPreview />
         <div className="p-5"><h4 className="font-semibold">{option.subtitle}</h4><p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{option.description}</p><p className="mt-4 text-xs text-violet-600 dark:text-violet-300">Tính năng này đang được phát triển.</p></div>
       </div>}
     </div>)}
-    {tab === "presets" && <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-700" aria-busy={saving}>
-      {saveError && <p role="alert" className="mr-auto text-sm text-red-600 dark:text-red-400">{saveError}</p>}
-      {saved && <p role="status" className="mr-auto text-sm text-emerald-600 dark:text-emerald-400">Đã lưu giao diện.</p>}
-      <button type="button" disabled={saving || selectedPreset === currentPreset} onClick={applyPreset} className="cursor-pointer rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-zinc-900">{saving ? "Đang lưu…" : "Áp dụng"}</button>
-    </div>}
+    </div>
+
   </div>;
 }

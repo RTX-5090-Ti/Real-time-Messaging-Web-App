@@ -96,6 +96,19 @@ test("session authentication and refresh integration", { skip: process.env.CHAT_
         assert.deepEqual((await read()).data.user.appearance, appearance);
         assert.deepEqual((await request("/users/me", pair, { method: "GET" })).data.user.appearance, appearance);
       }
+      const custom = { type: "custom", hue: 130, opacity: 70, mode: "dark" };
+      assert.equal((await patch(custom)).status, 200);
+      assert.deepEqual((await read()).data.user.appearance, custom);
+      assert.deepEqual((await request("/users/me", pair, { method: "GET" })).data.user.appearance, custom);
+      const customSession = await createSession(userId);
+      assert.deepEqual((await request("/auth/me", customSession, { method: "GET" })).data.user.appearance, custom);
+      for (const body of [{ ...custom, hue: -1 }, { ...custom, hue: 360 }, { ...custom, hue: 2.5 },
+        { ...custom, hue: "130" }, { ...custom, opacity: 19 }, { ...custom, opacity: 101 },
+        { ...custom, mode: "system" }, { ...custom, css: "red" }, { ...custom, presetId: "mint" },
+        { ...custom, userId: "someone-else" }, { type: "custom", hue: 130 }]) {
+        assert.equal((await patch(body)).status, 400);
+        assert.deepEqual((await read()).data.user.appearance, custom);
+      }
       await patch({ type: "preset", presetId: "mint" });
       const newSession = await createSession(userId);
       assert.equal((await request("/auth/me", newSession, { method: "GET" })).data.user.appearance.presetId, "mint");

@@ -2,7 +2,7 @@ import { api } from "./axios.js";
 
 export const UserAPI = {
   me: () => api.get("/users/me"),
-  updateAppearance: presetId => api.patch("/users/me/appearance", { type: "preset", presetId }),
+  updateAppearance: selection => api.patch("/users/me/appearance", typeof selection === "string" ? { type: "preset", presetId: selection } : selection),
 
   getById: (id) => api.get(`/users/${id}`),
 

@@ -1,4 +1,11 @@
 .appearance-studio { container-type: inline-size; }
+.appearance-panel-viewport { overflow-x: clip; padding: 4px; margin: -4px; }
+.appearance-tab-panel:not([hidden]) { animation: appearance-tab-slide 220ms ease-out; }
+@keyframes appearance-tab-slide {
+  from { transform: translateX(var(--tab-slide-from, 28px)); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .appearance-tab-panel:not([hidden]) { animation: none; } }
 .appearance-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; grid-auto-rows: 1fr; }
 @container (min-width: 520px) {
   .appearance-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -1,13 +1,12 @@
 import User from "../models/User.js";
-import { presetIds, safeAppearance } from "../utils/appearance.js";
+import { validAppearanceInput, safeAppearance } from "../utils/appearance.js";
 
 export async function updateMyAppearance(req, res) {
   const body = req.body;
-  if (!body || Array.isArray(body) || body.type !== "preset" || !presetIds.includes(body.presetId)
-    || Object.keys(body).some(key => !["type", "presetId"].includes(key)))
+  if (!validAppearanceInput(body))
     return res.status(400).json({ message: "Lựa chọn giao diện không hợp lệ." });
   const user = await User.findByIdAndUpdate(req.user.id,
-    { $set: { appearance: { type: "preset", presetId: body.presetId } } },
+    { $set: { appearance: safeAppearance(body) } },
     { new: true, runValidators: true }).select("appearance");
   if (!user) return res.status(404).json({ message: "Không tìm thấy tài khoản." });
   res.set("Cache-Control", "no-store");
