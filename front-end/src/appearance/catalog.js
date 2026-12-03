@@ -1,3 +1,5 @@
+import { themeBackgrounds, getTheme } from "./themes.js";
+
 // One palette contract for presets, future custom palettes and themed palettes.
 // Keep semantic status colors (error, success, online) out of this contract.
 export const ocean = Object.freeze({
@@ -369,5 +371,10 @@ export function appearanceBoundary(selection) {
   for (const mode of ["light", "dark"])
     for (const name of appearanceTokenNames)
       style[`--appearance-${mode}-${name}`] = normalized[mode][name];
+  if (normalized.kind === "theme" && Object.hasOwn(themeBackgrounds, normalized.id)) {
+    style["--appearance-theme-image"] = `url("${themeBackgrounds[normalized.id]}")`;
+    style["--appearance-workspace-blur"] = `${Math.min(35, Math.max(0, Number(definition.backdropBlur) || 0))}px`;
+    return { "data-appearance": normalized.id, "data-appearance-kind": "theme", "data-appearance-mode": getTheme(normalized.id).mode, style };
+  }
   return { "data-appearance": normalized.id, style };
 }

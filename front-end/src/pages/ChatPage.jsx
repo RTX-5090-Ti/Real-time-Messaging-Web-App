@@ -4,6 +4,8 @@ import { UserAPI } from "../api/user.api.js";
 import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/chat/Sidebar.jsx";
+import { getTheme } from "../appearance/themes.js";
+import { createThemedAppearance } from "../appearance/themedAppearance.js";
 import { createCustomAppearance } from "../appearance/customAppearance.js";
 import { appearanceBoundary } from "../appearance/catalog.js";
 import "../components/chat/chatAppearance.css";
@@ -35,6 +37,7 @@ import CreateGroupModal from "../components/chat/CreateGroupModal.jsx";
 export default function ChatPage() {
   const savingAppearance = useRef(false);
   const [previewPreset, setPreviewPreset] = useState(null);
+  const [localTheme, setLocalTheme] = useState(null);
   const [reportToastVersion, setReportToastVersion] = useState(0);
   const navigate = useNavigate();
   useEffect(() => {
@@ -149,14 +152,22 @@ export default function ChatPage() {
     reloadConversations,
   } = useChatBootstrap({ navigate });
 
-  const appearancePreset = useMemo(() => me?.appearance?.type === "custom"
+  const savedAppearance = useMemo(() => me?.appearance?.type === "custom"
     ? createCustomAppearance(me.appearance) : me?.appearance?.presetId || "violet", [me?.appearance]);
+  const appearancePreset = localTheme && localTheme.userId === me?.id ? localTheme.palette : savedAppearance;
+  const displayAppearance = previewPreset || appearancePreset;
+  function applyLocalTheme(settings) {
+    if (!getTheme(settings.themeId)) return;
+    setPreviewPreset(null);
+    setLocalTheme({ userId: me?.id, settings: { ...settings }, palette: createThemedAppearance(settings) });
+  }
   async function saveAppearance(presetId) {
     if (savingAppearance.current) throw new Error("Appearance save in progress");
     savingAppearance.current = true;
     const userId = me?.id;
     try {
       const { data } = await UserAPI.updateAppearance(presetId);
+      setLocalTheme(null);
       setMe(previous => previous?.id === userId ? { ...previous, appearance: data.appearance } : previous);
     } finally { savingAppearance.current = false; }
   }
@@ -1090,7 +1101,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div {...appearanceBoundary(previewPreset || appearancePreset)} className="chat-app-shell w-full h-[100svh] p-0 sm:p-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc]">
+    <div {...appearanceBoundary(displayAppearance)} className={`chat-app-shell w-full h-[100svh] p-0 sm:p-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc] ${displayAppearance?.mode === "dark" ? "dark" : ""}`}>
       {reportToastVersion > 0 && <FeatureToast key={reportToastVersion} />}
       <div className="chat-workspace h-full w-full sm:rounded-[28px] overflow-hidden sm:shadow-xl bg-white flex min-h-0">
         {/* Sidebar */}
@@ -1105,6 +1116,8 @@ export default function ChatPage() {
             displayPreset={previewPreset || appearancePreset}
             onPreviewPreset={setPreviewPreset}
             onApplyPreset={saveAppearance}
+            onApplyTheme={applyLocalTheme}
+            currentTheme={localTheme && localTheme.userId === me?.id ? localTheme.settings : null}
             setMe={setMe}
             me={me}
             chats={chats}

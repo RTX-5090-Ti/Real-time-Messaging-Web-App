@@ -6,7 +6,7 @@ const isGifUrl = (url) => /\.(gif)(\?|$)/i.test(String(url || ""));
 
 function Section({ title, right, open, onToggle, children }) {
   return (
-    <div className="relative overflow-visible bg-white border rounded-2xl border-zinc-200 dark:border-zinc-800 dark:bg-zinc-950">
+    <div className="chat-info-section relative overflow-visible bg-white border rounded-2xl border-zinc-200 dark:border-zinc-800 dark:bg-zinc-950">
       <button
         type="button"
         onClick={onToggle}
@@ -517,7 +517,7 @@ export default function GroupInfo({
       {/* DESKTOP (lg) */}
       <aside
         className={[
-          "chat-appearance-panel hidden lg:flex shrink-0 bg-white dark:bg-zinc-950 overflow-hidden",
+          "chat-appearance-panel chat-conversation-info hidden lg:flex shrink-0 bg-white dark:bg-zinc-950 overflow-hidden",
           "transition-[width] duration-300 ease-in-out",
           open
             ? "w-[330px] border-l border-zinc-200 dark:border-zinc-800"
@@ -846,7 +846,7 @@ function MemberList({
           <div
             key={mid || m.email || m.name}
             className={[
-              "relative flex items-center w-full gap-3 p-3 border rounded-2xl border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:bg-zinc-50 dark:hover:bg-zinc-900",
+              "chat-info-member relative flex items-center w-full gap-3 p-3 border rounded-2xl border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:bg-zinc-50 dark:hover:bg-zinc-900",
               openMenuId === mid ? "z-[200]" : "z-0",
             ].join(" ")}
           >

@@ -34,10 +34,11 @@ export default function CustomAppearanceEditor({ currentCustom = null, currentMo
   };
   return <div className="custom-theme-editor">
     <header className="cte-editor-header">
-      <h3>Custom Theme Editor</h3>
       <p>Create a chat experience that feels uniquely yours.</p>
     </header>
-    <ThemeLivePreview theme={theme} />
+    <div className="theme-editor-layout">
+      <div className="theme-preview-pane"><ThemeLivePreview theme={theme} /></div>
+      <div className="theme-editor-controls">
     <fieldset className="cte-controls" disabled={saving}>
       <AppearanceSlider name="hue" label="Color Style" description="Find your color. The whole preview follows your hue." value={theme.hue} min={0} max={359} unit="°" hue swatchBackground={swatchBackground} onChange={value => update("hue", value)} />
       <AppearanceSlider name="opacity" label="Background Opacity" description="Adjust the transparency of your chat workspace." value={theme.opacity} min={20} max={100} unit="%" onChange={value => update("opacity", value)} />
@@ -50,6 +51,8 @@ export default function CustomAppearanceEditor({ currentCustom = null, currentMo
       <button type="button" disabled={saving || unchanged || !onApply} onClick={applyCustom} className="cursor-pointer rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-zinc-900">{saving ? "Đang lưu…" : "Áp dụng"}</button>
       {saveError && <p role="alert" className="w-full text-sm text-red-600 dark:text-red-400">{saveError}</p>}
       {saved && <p role="status" className="w-full text-sm text-emerald-600 dark:text-emerald-400">Đã lưu giao diện.</p>}
+    </div>
+      </div>
     </div>
   </div>;
 }

@@ -2,14 +2,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import AppearanceStudio from "../src/components/chat/AppearanceStudio.jsx";
 import ThemeEditor from "../src/components/chat/ThemeEditor.jsx";
-import { createThemedPreview, DEFAULT_THEME_SETTINGS } from "../src/appearance/themes.js";
+import { createThemedPreview, DEFAULT_THEME_SETTINGS, themes } from "../src/appearance/themes.js";
 
 afterEach(cleanup);
 const slider = name => screen.getByRole("slider", { name });
 const preview = () => screen.getByRole("figure", { name: "Live Preview" });
 it("previews Cosmic locally and resets the three controls without changing selection", () => {
   render(<ThemeEditor />);
-  expect(screen.getByRole("button", { name: /Cosmic/ }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: /Cosmic/ }).getAttribute("aria-expanded")).toBe("false");
   expect(slider("Glass Opacity").value).toBe("48");
   expect(slider("Backdrop Blur").value).toBe("12");
   expect(slider("Border Visibility").value).toBe("30");
@@ -26,7 +26,7 @@ it("previews Cosmic locally and resets the three controls without changing selec
   expect(slider("Glass Opacity").value).toBe("48");
   expect(slider("Backdrop Blur").value).toBe("12");
   expect(slider("Border Visibility").value).toBe("30");
-  expect(screen.getByRole("button", { name: /Cosmic/ }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: /Cosmic/ }).getAttribute("aria-expanded")).toBe("false");
   expect(screen.queryByRole("button", { name: /Back|Apply|Save/ })).toBeNull();
 });
 it("keeps Themes state across tabs without applying to chat or persisting preferences", () => {
@@ -58,4 +58,36 @@ it("keeps content colors fixed while changing glass controls and clamps invalid 
   expect(invalid["--preview-sidebar-bg"]).toContain("/ 0.2)");
   expect(invalid["--preview-backdrop-blur"]).toBe("35px");
   expect(invalid["--preview-border-color"]).toContain("/ 1)");
+});
+
+it("opens six themes and updates preview after selection", () => {
+  render(<ThemeEditor />);
+  const original = preview().style.cssText;
+  fireEvent.click(screen.getByRole("button", { name: "Choose theme: Cosmic" }));
+  expect(screen.getByRole("group", { name: "Theme choices" }).querySelectorAll("button")).toHaveLength(6);
+  fireEvent.click(screen.getByRole("button", { name: "Winter", exact: true }));
+  expect(screen.queryByRole("group", { name: "Theme choices" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Choose theme: Winter" })).toBe(document.activeElement);
+  expect(preview().style.cssText).not.toBe(original);
+  expect(preview().style.getPropertyValue("--preview-background-image")).toContain("winter.webp");
+  fireEvent.click(screen.getByRole("button", { name: "Choose theme: Winter" }));
+  expect(screen.getByRole("button", { name: "Winter", exact: true }).getAttribute("aria-pressed")).toBe("true");
+  fireEvent.keyDown(document.activeElement, { key: "Escape" });
+  expect(screen.queryByRole("group", { name: "Theme choices" })).toBeNull();
+});
+
+it.each(themes)("previews and applies $name with the current glass settings", theme => {
+  const onApply = vi.fn();
+  render(<ThemeEditor onApply={onApply} />);
+  fireEvent.change(slider("Glass Opacity"), { target: { value: "65" } });
+  fireEvent.change(slider("Backdrop Blur"), { target: { value: "8" } });
+  fireEvent.click(screen.getByRole("button", { name: "Choose theme: Cosmic" }));
+  fireEvent.click(screen.getByRole("button", { name: theme.name, exact: true }));
+  expect(preview().style.getPropertyValue("--preview-background-image")).toContain(`${theme.id}.webp`);
+  expect(slider("Glass Opacity").value).toBe("65");
+  fireEvent.click(screen.getByRole("button", { name: /\u00c1p d\u1ee5ng/ }));
+  expect(onApply).toHaveBeenCalledWith({ themeId: theme.id, opacity: 65, backdropBlur: 8, borderVisibility: 30 });
+  fireEvent.click(screen.getByRole("button", { name: "Reset appearance" }));
+  expect(screen.getByRole("button", { name: `Choose theme: ${theme.name}` })).toBeTruthy();
+  expect(slider("Glass Opacity").value).toBe("48");
 });

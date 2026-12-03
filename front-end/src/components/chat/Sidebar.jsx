@@ -264,7 +264,7 @@ function IconBtn({ onClick, title, children, badge = 0, expanded }) {
   };
 
 export default function Sidebar({
-  appearancePreset, displayPreset, onPreviewPreset, onApplyPreset,
+  appearancePreset, displayPreset, onPreviewPreset, onApplyPreset, onApplyTheme, currentTheme,
   me,
   setMe,
   chats,
@@ -521,7 +521,7 @@ export default function Sidebar({
       </div>
 
       {/* RIGHT PANEL */}
-      <div className="flex flex-col flex-1 min-w-0 min-h-0">
+      <div className="chat-sidebar-content flex flex-col flex-1 min-w-0 min-h-0">
         <div className="chat-sidebar-header flex items-center justify-between h-16 px-4 bg-white border-b dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800">
           <div className="min-w-0">
             <p className="font-semibold truncate text-zinc-900 dark:text-zinc-100">
@@ -743,7 +743,7 @@ export default function Sidebar({
           )}
         </div>
       </div>
-      {settingsOpen && <SettingsModal displayPreset={displayPreset} appearancePreset={appearancePreset} onPreviewPreset={onPreviewPreset} onApplyPreset={onApplyPreset} onClose={() => setSettingsOpen(false)} themeMode={themeMode} setThemeMode={setThemeMode} me={me} setMe={setMe} />}
+      {settingsOpen && <SettingsModal onApplyTheme={onApplyTheme} currentTheme={currentTheme} displayPreset={displayPreset} appearancePreset={appearancePreset} onPreviewPreset={onPreviewPreset} onApplyPreset={onApplyPreset} onClose={() => setSettingsOpen(false)} themeMode={themeMode} setThemeMode={setThemeMode} me={me} setMe={setMe} />}
     </aside>
   );
 }

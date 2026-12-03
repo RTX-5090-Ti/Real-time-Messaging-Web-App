@@ -30,7 +30,8 @@ it("keeps tabs visible and preserves local Custom edits across tab switches", ()
   const showPreview = vi.fn(), apply = vi.fn();
   render(<AppearanceStudio currentPreset="mint" onPreviewPreset={showPreview} onApplyPreset={apply} />);
   fireEvent.click(screen.getByRole("tab", { name: "Custom" }));
-  expect(screen.getByRole("heading", { name: "Custom Theme Editor" })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Custom Theme Editor" })).toBeNull();
+  expect(screen.getByRole("slider", { name: "Color Style" })).toBeTruthy();
   expect(screen.getByRole("tablist")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
   showPreview.mockClear();

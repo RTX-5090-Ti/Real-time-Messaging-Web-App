@@ -1,4 +1,4 @@
-.custom-theme-editor { container-type: inline-size; }
+.custom-theme-editor { container-type: inline-size; container-name: theme-editor; }
 .custom-theme-editor svg { width: 18px; height: 18px; flex-shrink: 0; }
 .cte-editor-header { margin-bottom: 24px; }
 .cte-editor-header h3 { margin-top: 0; font-size: 24px; font-weight: 650; letter-spacing: -.025em; }
@@ -83,3 +83,8 @@
 @container (max-width: 420px) { .cte-row > small, .cte-preview-label span, .cte-nav small { display: none; } .cte-preview { padding: 3%; } .cte-chat-header .cte-tools svg:first-child { display: none; } .cte-mode button { gap: 5px; font-size: 11px; padding: 10px 4px; } }
 @keyframes cte-enter { from { transform: translateY(4px); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .custom-theme-editor { animation: none; } }
+
+.custom-theme-editor .theme-editor-controls > .cte-controls { margin-top: 0; min-width: 0; }
+.custom-theme-editor .cte-footer { gap: 8px; }
+.custom-theme-editor .cte-footer > button { padding-inline: 8px; font-size: 12px; }
+.custom-theme-editor .cte-footer > button:not(.cte-reset) { margin-left: auto; }

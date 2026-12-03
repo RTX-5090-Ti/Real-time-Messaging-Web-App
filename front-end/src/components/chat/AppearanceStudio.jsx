@@ -58,7 +58,7 @@ function PresetCard({ preset, selected, current, saving, onClick }) {
   </button>;
 }
 
-export default function AppearanceStudio({ currentPreset = "violet", currentCustom = null, currentMode, onPreviewPreset, onApplyPreset, onApplyCustom }) {
+export default function AppearanceStudio({ currentPreset = "violet", currentCustom = null, currentMode, onPreviewPreset, onApplyPreset, onApplyCustom, onApplyTheme, currentTheme }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -84,7 +84,7 @@ export default function AppearanceStudio({ currentPreset = "violet", currentCust
     setDirection(options.findIndex(item => item.id === next) > options.findIndex(item => item.id === tab) ? 1 : -1);
     setTab(next);
   }
-  const [selectedPreset, setSelectedPreset] = useState(currentPreset === "custom" ? null : currentPreset);
+  const [selectedPreset, setSelectedPreset] = useState(isAppearanceAvailable(currentPreset) ? currentPreset : null);
   useEffect(() => {
     onPreviewPreset?.(tab === "presets" ? selectedPreset : null);
     // Leaving the section or closing Settings discards any uncommitted preview.
@@ -104,7 +104,7 @@ export default function AppearanceStudio({ currentPreset = "violet", currentCust
   }
 
 
-  return <div className="appearance-studio">
+  return <div className="appearance-studio" data-active-tab={tab}>
     <header className="mb-7">
       <h3 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Appearance Studio</h3>
       <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">Personalize your chat experience, your way.</p>
@@ -122,7 +122,7 @@ export default function AppearanceStudio({ currentPreset = "violet", currentCust
       {saved && <p role="status" className="mr-auto text-sm text-emerald-600 dark:text-emerald-400">Đã lưu giao diện.</p>}
       <button type="button" disabled={saving || !selectedPreset || selectedPreset === currentPreset} onClick={applyPreset} className="cursor-pointer rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-zinc-900">{saving ? "Đang lưu…" : "Áp dụng"}</button>
     </div>
-      </> : option.id === "custom" ? <CustomAppearanceEditor currentMode={currentMode} currentCustom={currentCustom} onApply={onApplyCustom} /> : <ThemeEditor />}
+      </> : option.id === "custom" ? <CustomAppearanceEditor currentMode={currentMode} currentCustom={currentCustom} onApply={onApplyCustom} /> : <ThemeEditor onApply={onApplyTheme} currentTheme={currentTheme} />}
     </div>)}
     </div>
 

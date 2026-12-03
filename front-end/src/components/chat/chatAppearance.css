@@ -218,3 +218,45 @@
 }
 
 [data-appearance] .chat-bubble-outgoing { background-color: var(--appearance-outgoing); color: var(--appearance-outgoing-text); }
+
+/* Theme image assets are resolved locally by appearanceBoundary, never user CSS. */
+.chat-app-shell[data-appearance-kind="theme"] {
+  background-color: var(--appearance-canvas);
+  background-image: var(--appearance-app-background), var(--appearance-theme-image);
+  background-size: cover; background-position: center;
+}
+[data-appearance-kind="theme"] .chat-workspace {
+  position: relative; isolation: isolate;
+  outline: 1px solid var(--appearance-border); outline-offset: -1px;
+}
+/* Blur only the backdrop paint layer: fixed dialogs keep their viewport position. */
+[data-appearance-kind="theme"] .chat-workspace::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: inherit;
+  backdrop-filter: blur(var(--appearance-workspace-blur));
+  -webkit-backdrop-filter: blur(var(--appearance-workspace-blur));
+}
+[data-appearance-kind="theme"] .chat-sidebar { background: transparent; }
+[data-appearance-kind="theme"] .chat-sidebar-content { background: var(--appearance-workspace-panel); }
+[data-appearance-kind="theme"] .chat-navigation { border-right: 1px solid var(--appearance-border); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-appearance-kind="theme"] .chat-workspace::before { background: var(--appearance-canvas); }
+}
+
+/* The docked info sidebar is a workspace surface, not a modal. It shares
+   the existing workspace backdrop blur; its nested sections add no alpha layers. */
+[data-appearance-kind="theme"] .chat-appearance-panel.chat-conversation-info {
+  background-color: var(--appearance-workspace-panel);
+  border-color: var(--appearance-border);
+}
+[data-appearance-kind="theme"] .chat-appearance-panel.chat-conversation-info .chat-info-section,
+[data-appearance-kind="theme"] .chat-appearance-panel.chat-conversation-info .chat-info-member {
+  background-color: transparent;
+}
+
+/* Theme mode is scoped to chat/portal roots, independent of the browser mode. */
+[data-appearance-kind="theme"] .chat-navigation { color: var(--appearance-text); }
+[data-appearance-kind="theme"] .chat-navigation button { color: var(--appearance-text); }
+[data-appearance-kind="theme"] .chat-navigation button:is(:hover, :focus-visible) { background-color: var(--appearance-soft); }
+[data-appearance-kind="theme"] .chat-navigation button[class~="bg-white/10"] { background-color: var(--appearance-soft); color: var(--appearance-accent-text); }
+[data-appearance-mode="light"] .chat-appearance-panel :is(input, select):not(.appearance-preview, .appearance-preview *, .appearance-static-preview, .appearance-static-preview *) { color-scheme: light; }

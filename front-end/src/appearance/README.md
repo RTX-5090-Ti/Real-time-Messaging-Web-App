@@ -48,14 +48,23 @@ preset previews remain independent of appearance colors. The scoped utility
 selectors in the shared CSS are a compatibility adapter for existing markup;
 new surfaces should use semantic classes rather than adding more color checks.
 
-## Themes preview
+## Themes trial
 
-`themes.js` contains the Cosmic definition and local asset mapping. `ThemeEditor`
-reuses `ThemeLivePreview`, `AppearanceSlider` and the existing icon component.
-Only the preview receives its colors, image, overlay, glass alpha, blur and border
-visibility. One backdrop filter sits on the workspace; nested surfaces do not
-add filters. Unsupported browsers use an opaque fallback behind the content.
-The selected theme and controls stay in component state across Studio tabs, and
-reset on closing the editor. Reset keeps the selection and restores 48% / 12px /
-30%. There is no Apply, API, localStorage or global appearance mutation. Other
-provided theme images are not imported until their themes are implemented.
+`themes.js` is the shared collection for Cosmic, Winter, Cyberpunk, Sakura,
+Deep Ocean and Rainy Night, with local images, overlays, colors and a fixed
+light/dark mode per theme. The picker and preview read the same configuration.
+Switching themes keeps glass controls; Reset only restores their defaults.
+
+Apply generates a complete palette with `themedAppearance.js` and stores it in
+ChatPage memory, scoped to the current user. No API or browser preferences are
+written. Reload restores the persisted preset/custom palette. Saving a preset
+or Custom clears the temporary theme. Chat and Settings receive the same palette.
+Theme mode is scoped by `data-appearance-mode`; Winter/Sakura suppress inherited
+Tailwind dark variants without changing the global browser mode setting.
+
+`appearanceBoundary` resolves images from the trusted local collection; arbitrary
+CSS URLs remain rejected. Workspace opacity is separate from opaque popups.
+Conversation Info is a workspace surface on desktop. A pseudo-element blurs the
+workspace backdrop without making fixed dialogs relative to the workspace.
+Unsupported browsers get a solid fallback. Palette tests check text contrast on
+opaque surfaces and glass composited over black/white extremes.
