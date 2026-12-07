@@ -37,7 +37,6 @@ import CreateGroupModal from "../components/chat/CreateGroupModal.jsx";
 export default function ChatPage() {
   const savingAppearance = useRef(false);
   const [previewPreset, setPreviewPreset] = useState(null);
-  const [localTheme, setLocalTheme] = useState(null);
   const [reportToastVersion, setReportToastVersion] = useState(0);
   const navigate = useNavigate();
   useEffect(() => {
@@ -152,14 +151,17 @@ export default function ChatPage() {
     reloadConversations,
   } = useChatBootstrap({ navigate });
 
-  const savedAppearance = useMemo(() => me?.appearance?.type === "custom"
-    ? createCustomAppearance(me.appearance) : me?.appearance?.presetId || "violet", [me?.appearance]);
-  const appearancePreset = localTheme && localTheme.userId === me?.id ? localTheme.palette : savedAppearance;
+  const appearancePreset = useMemo(() => {
+    const appearance = me?.appearance;
+    if (appearance?.type === "theme" && getTheme(appearance.themeId)) return createThemedAppearance(appearance);
+    if (appearance?.type === "custom") return createCustomAppearance(appearance);
+    return appearance?.presetId || "violet";
+  }, [me?.appearance]);
   const displayAppearance = previewPreset || appearancePreset;
-  function applyLocalTheme(settings) {
-    if (!getTheme(settings.themeId)) return;
+  async function applyTheme(settings) {
+    await saveAppearance({ type: "theme", themeId: settings.themeId, opacity: settings.opacity,
+      backdropBlur: settings.backdropBlur, borderVisibility: settings.borderVisibility });
     setPreviewPreset(null);
-    setLocalTheme({ userId: me?.id, settings: { ...settings }, palette: createThemedAppearance(settings) });
   }
   async function saveAppearance(presetId) {
     if (savingAppearance.current) throw new Error("Appearance save in progress");
@@ -167,7 +169,6 @@ export default function ChatPage() {
     const userId = me?.id;
     try {
       const { data } = await UserAPI.updateAppearance(presetId);
-      setLocalTheme(null);
       setMe(previous => previous?.id === userId ? { ...previous, appearance: data.appearance } : previous);
     } finally { savingAppearance.current = false; }
   }
@@ -1116,8 +1117,8 @@ export default function ChatPage() {
             displayPreset={previewPreset || appearancePreset}
             onPreviewPreset={setPreviewPreset}
             onApplyPreset={saveAppearance}
-            onApplyTheme={applyLocalTheme}
-            currentTheme={localTheme && localTheme.userId === me?.id ? localTheme.settings : null}
+            onApplyTheme={applyTheme}
+            currentTheme={me?.appearance?.type === "theme" ? me.appearance : null}
             setMe={setMe}
             me={me}
             chats={chats}

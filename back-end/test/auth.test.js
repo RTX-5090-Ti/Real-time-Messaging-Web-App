@@ -96,6 +96,25 @@ test("session authentication and refresh integration", { skip: process.env.CHAT_
         assert.deepEqual((await read()).data.user.appearance, appearance);
         assert.deepEqual((await request("/users/me", pair, { method: "GET" })).data.user.appearance, appearance);
       }
+      for (const themeId of ["cosmic", "winter", "cyberpunk", "sakura", "deep-ocean", "rainy-night"]) {
+        const appearance = { type: "theme", themeId, opacity: 65, backdropBlur: 20, borderVisibility: 40 };
+        assert.equal((await patch(appearance)).status, 200);
+        assert.deepEqual((await read()).data.user.appearance, appearance);
+        assert.deepEqual((await request("/users/me", pair, { method: "GET" })).data.user.appearance, appearance);
+      }
+      const theme = { type: "theme", themeId: "rainy-night", opacity: 65, backdropBlur: 20, borderVisibility: 40 };
+      const themeSession = await createSession(userId);
+      assert.deepEqual((await request("/auth/me", themeSession, { method: "GET" })).data.user.appearance, theme);
+      assert.equal((await patch(theme, null)).status, 401);
+      assert.equal((await patch(theme, pair, "https://evil.example")).status, 403);
+      for (const invalid of [{ ...theme, themeId: "unknown" }, { ...theme, opacity: 19 }, { ...theme, opacity: 101 },
+        { ...theme, backdropBlur: -1 }, { ...theme, backdropBlur: 36 }, { ...theme, backdropBlur: 1.5 },
+        { ...theme, borderVisibility: -1 }, { ...theme, borderVisibility: 101 }, { ...theme, opacity: "65" },
+        { ...theme, mode: "dark" }, { ...theme, image: "https://example.test/image" }, { ...theme, userId: "other" },
+        { type: "theme", themeId: "cosmic" }]) {
+        assert.equal((await patch(invalid)).status, 400);
+        assert.deepEqual((await read()).data.user.appearance, theme);
+      }
       const custom = { type: "custom", hue: 130, opacity: 70, mode: "dark" };
       assert.equal((await patch(custom)).status, 200);
       assert.deepEqual((await read()).data.user.appearance, custom);

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import AppearanceStudio from "../src/components/chat/AppearanceStudio.jsx";
 import ThemeEditor from "../src/components/chat/ThemeEditor.jsx";
 import { createThemedPreview, DEFAULT_THEME_SETTINGS, themes } from "../src/appearance/themes.js";
@@ -76,7 +76,7 @@ it("opens six themes and updates preview after selection", () => {
   expect(screen.queryByRole("group", { name: "Theme choices" })).toBeNull();
 });
 
-it.each(themes)("previews and applies $name with the current glass settings", theme => {
+it.each(themes)("previews and applies $name with the current glass settings", async theme => {
   const onApply = vi.fn();
   render(<ThemeEditor onApply={onApply} />);
   fireEvent.change(slider("Glass Opacity"), { target: { value: "65" } });
@@ -86,8 +86,25 @@ it.each(themes)("previews and applies $name with the current glass settings", th
   expect(preview().style.getPropertyValue("--preview-background-image")).toContain(`${theme.id}.webp`);
   expect(slider("Glass Opacity").value).toBe("65");
   fireEvent.click(screen.getByRole("button", { name: /\u00c1p d\u1ee5ng/ }));
+  await screen.findByText(/\u0110\u00e3 l\u01b0u giao di\u1ec7n/);
   expect(onApply).toHaveBeenCalledWith({ themeId: theme.id, opacity: 65, backdropBlur: 8, borderVisibility: 30 });
   fireEvent.click(screen.getByRole("button", { name: "Reset appearance" }));
   expect(screen.getByRole("button", { name: `Choose theme: ${theme.name}` })).toBeTruthy();
   expect(slider("Glass Opacity").value).toBe("48");
+});
+
+it("retains theme drafts on save failure and blocks duplicate submissions", async () => {
+  let reject;
+  const onApply = vi.fn().mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; })).mockResolvedValueOnce(undefined);
+  render(<ThemeEditor onApply={onApply} />);
+  fireEvent.change(slider("Glass Opacity"), { target: { value: "80" } });
+  fireEvent.click(screen.getByRole("button", { name: /\u00c1p d\u1ee5ng/ }));
+  fireEvent.click(screen.getByRole("button", { name: /\u0110ang l\u01b0u/ }));
+  expect(onApply).toHaveBeenCalledTimes(1);
+  await act(async () => reject(new Error("offline")));
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(slider("Glass Opacity").value).toBe("80");
+  fireEvent.click(screen.getByRole("button", { name: /\u00c1p d\u1ee5ng/ }));
+  await screen.findByText(/\u0110\u00e3 l\u01b0u giao di\u1ec7n/);
+  expect(onApply).toHaveBeenCalledTimes(2);
 });

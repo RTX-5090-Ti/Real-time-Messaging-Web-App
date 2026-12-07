@@ -63,8 +63,16 @@ function useHistoryHarness(activeChatId = cid) {
 }
 
 describe("chat page after login", () => {
-  it("applies all themes only in memory and restores the saved appearance after remount", async () => {
+  it("persists all themes only on Apply and restores the saved theme after remount", async () => {
     localStorage.setItem("theme_mode", "dark");
+    let saved = { type: "preset", presetId: "violet" };
+    const normal = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation(path => path === "/auth/me"
+      ? Promise.resolve({ data: { user: { ...me, appearance: saved } } }) : normal(path));
+    mocks.patch.mockImplementation(async (path, body) => {
+      expect(path).toBe("/users/me/appearance"); saved = body;
+      return { data: { appearance: saved } };
+    });
     const view = render(<MemoryRouter><ChatPage /></MemoryRouter>);
     await screen.findByText("History message");
     fireEvent.click(screen.getByTitle("Settings"));
@@ -75,6 +83,7 @@ describe("chat page after login", () => {
     expect(document.querySelector(".chat-app-shell").dataset.appearance).not.toBe("cosmic");
     const storedMode = localStorage.getItem("theme_mode");
     fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    await waitFor(() => expect(document.querySelector(".chat-app-shell").dataset.appearance).toBe("cosmic"));
     const shell = document.querySelector(".chat-app-shell");
     expect(shell.dataset.appearance).toBe("cosmic");
     expect(shell.classList.contains("dark")).toBe(true);
@@ -83,7 +92,7 @@ describe("chat page after login", () => {
     expect(shell.style.getPropertyValue("--appearance-dark-workspace-panel")).toContain("/ 0.65)");
     expect(shell.style.getPropertyValue("--appearance-dark-panel")).toBe("#24203F");
     expect(screen.getByRole("dialog", { name: "Settings" }).parentElement.dataset.appearance).toBe("cosmic");
-    expect(mocks.patch).not.toHaveBeenCalled();
+    expect(saved.type).toBe("theme");
     expect(localStorage.getItem("theme_mode")).toBe(storedMode);
     fireEvent.click(screen.getByRole("button", { name: "Close settings" }));
     expect(shell.dataset.appearance).toBe("cosmic");
@@ -98,7 +107,7 @@ describe("chat page after login", () => {
       fireEvent.click(screen.getByRole("button", { name: theme.name, exact: true }));
       expect(shell.dataset.appearance).toBe(previous.id);
       fireEvent.click(screen.getByRole("button", { name: /\u00c1p d\u1ee5ng/ }));
-      expect(shell.dataset.appearance).toBe(theme.id);
+      await waitFor(() => expect(shell.dataset.appearance).toBe(theme.id));
       expect(shell.dataset.appearanceMode).toBe(theme.mode);
       expect(shell.classList.contains("dark")).toBe(theme.mode === "dark");
       expect(shell.style.getPropertyValue("--appearance-theme-image")).toContain(`${theme.id}.webp`);
@@ -108,14 +117,14 @@ describe("chat page after login", () => {
       expect(portal.dataset.appearance).toBe(theme.id);
       expect(localStorage.getItem("theme_mode")).toBe(storedMode);
       expect(document.documentElement.classList.contains("dark")).toBe(true);
-      expect(mocks.patch).not.toHaveBeenCalled();
+      expect(saved).toEqual({ type: "theme", themeId: theme.id, opacity: 65, backdropBlur: 20, borderVisibility: 30 });
       previous = theme;
     }
     view.unmount();
     render(<MemoryRouter><ChatPage /></MemoryRouter>);
     await screen.findByText("History message");
-    expect(document.querySelector(".chat-app-shell").dataset.appearance).not.toBe("cosmic");
-    expect(mocks.patch).not.toHaveBeenCalled();
+    expect(document.querySelector(".chat-app-shell").dataset.appearance).toBe("rainy-night");
+    expect(mocks.patch).toHaveBeenCalledTimes(6);
   });
   it("applies Custom to chat and settings, syncs mode and restores after reload", async () => {
     let saved = { type: "preset", presetId: "mint" };

@@ -22,6 +22,7 @@
   --appearance-canvas: var(--appearance-light-canvas);
   --appearance-input: var(--appearance-light-input);
   --appearance-incoming: var(--appearance-light-incoming);
+  --appearance-incoming-text: var(--appearance-light-incoming-text);
   --appearance-outgoing: var(--appearance-light-outgoing);
   --appearance-outgoing-text: var(--appearance-light-outgoing-text);
   --appearance-outgoing-ring: var(--appearance-light-outgoing-ring);
@@ -55,6 +56,7 @@
   --appearance-canvas: var(--appearance-dark-canvas);
   --appearance-input: var(--appearance-dark-input);
   --appearance-incoming: var(--appearance-dark-incoming);
+  --appearance-incoming-text: var(--appearance-dark-incoming-text);
   --appearance-outgoing: var(--appearance-dark-outgoing);
   --appearance-outgoing-text: var(--appearance-dark-outgoing-text);
   --appearance-outgoing-ring: var(--appearance-dark-outgoing-ring);
@@ -108,7 +110,7 @@
 [data-appearance] .chat-composer-primary,
 [data-appearance] .chat-bubble-outgoing { background-color: var(--appearance-accent); color: var(--appearance-on-accent); }
 [data-appearance] .chat-composer-primary:hover { background-color: var(--appearance-accent-hover); }
-[data-appearance] .chat-bubble-incoming { background-color: var(--appearance-incoming); }
+[data-appearance] .chat-bubble-incoming { background-color: var(--appearance-incoming); color: var(--appearance-incoming-text); }
 [data-appearance] .chat-input-box { background-color: var(--appearance-input); border-color: var(--appearance-border); }
 [data-appearance] .chat-input-box:focus-within { border-color: var(--appearance-focus); box-shadow: 0 0 0 2px var(--appearance-focus-shadow); }
 [data-appearance] .chat-header button { color: var(--appearance-accent-text); }
@@ -243,14 +245,14 @@
   [data-appearance-kind="theme"] .chat-workspace::before { background: var(--appearance-canvas); }
 }
 
-/* The docked info sidebar is a workspace surface, not a modal. It shares
-   the existing workspace backdrop blur; its nested sections add no alpha layers. */
-[data-appearance-kind="theme"] .chat-appearance-panel.chat-conversation-info {
+/* The docked info sidebar shares Custom/Theme workspace opacity.
+   Nested sections add no alpha layers; popup surfaces stay opaque. */
+:is([data-appearance-kind="theme"], [data-appearance="custom"]) .chat-appearance-panel.chat-conversation-info {
   background-color: var(--appearance-workspace-panel);
   border-color: var(--appearance-border);
 }
-[data-appearance-kind="theme"] .chat-appearance-panel.chat-conversation-info .chat-info-section,
-[data-appearance-kind="theme"] .chat-appearance-panel.chat-conversation-info .chat-info-member {
+:is([data-appearance-kind="theme"], [data-appearance="custom"]) .chat-appearance-panel.chat-conversation-info .chat-info-section,
+:is([data-appearance-kind="theme"], [data-appearance="custom"]) .chat-appearance-panel.chat-conversation-info .chat-info-member {
   background-color: transparent;
 }
 

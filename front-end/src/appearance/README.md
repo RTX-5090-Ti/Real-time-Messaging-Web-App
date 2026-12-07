@@ -41,24 +41,30 @@ selectors or color literals to component styling.
   stays local until Apply succeeds, then all shared surfaces use the generated
   palette. The saved mode syncs to Appearance on Apply and initial account load;
   the existing browser mode preference remains available afterwards. Presets do
-  not override the mode. Themes payloads remain unsupported.
+  not override the mode. Themes persist their selected ID and glass settings through the same endpoint.
 
 Status colors (error/delete, success, presence), uploaded media and decorative
 preset previews remain independent of appearance colors. The scoped utility
 selectors in the shared CSS are a compatibility adapter for existing markup;
 new surfaces should use semantic classes rather than adding more color checks.
 
-## Themes trial
+## Themes persistence
 
 `themes.js` is the shared collection for Cosmic, Winter, Cyberpunk, Sakura,
 Deep Ocean and Rainy Night, with local images, overlays, colors and a fixed
 light/dark mode per theme. The picker and preview read the same configuration.
 Switching themes keeps glass controls; Reset only restores their defaults.
 
-Apply generates a complete palette with `themedAppearance.js` and stores it in
-ChatPage memory, scoped to the current user. No API or browser preferences are
-written. Reload restores the persisted preset/custom palette. Saving a preset
-or Custom clears the temporary theme. Chat and Settings receive the same palette.
+Apply PATCHes `/users/me/appearance` with
+`{ type: "theme", themeId, opacity, backdropBlur, borderVisibility }`.
+The server accepts the six known IDs and integer ranges 20?100 / 0?35 / 0?100;
+it rejects unknown fields, CSS, image URLs and client-supplied mode. The mode,
+images and colors come from the frontend collection. Only a successful save
+updates the applied account appearance. Errors retain the draft for retry;
+submitting twice is blocked while saving. Bootstrap restores the selection from
+`/auth/me` and builds its palette with `themedAppearance.js`. Presets, Custom and
+Themes replace the same account appearance field. Public profiles omit it.
+
 Theme mode is scoped by `data-appearance-mode`; Winter/Sakura suppress inherited
 Tailwind dark variants without changing the global browser mode setting.
 

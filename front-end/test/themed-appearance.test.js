@@ -31,7 +31,7 @@ it.each(themes)("shares the $name image, palette and glass values across preview
 });
 it.each(themes)("keeps $name text readable on opaque and worst-case glass surfaces", theme => {
   const c = theme.colors;
-  for (const [text, background] of [[c.text, c.panel], [c.muted, c.panel], ["#FFFFFF", c.sent], [c.highlight, c.selection]])
+  for (const [text, background] of [[c.text, c.panel], [c.muted, c.panel], [c.sentText ?? "#FFFFFF", c.sent], [c.onAccent ?? "#FFFFFF", c.accent], [c.receivedText ?? c.text, c.received], [c.highlight, c.selection]])
     expect(contrast(rgb(text), rgb(background))).toBeGreaterThanOrEqual(4.5);
   const overlay = theme.overlay.match(/[\d.]+/g).map(Number);
   for (const extreme of [[0, 0, 0], [255, 255, 255]]) {

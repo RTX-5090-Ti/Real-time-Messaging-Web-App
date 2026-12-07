@@ -73,11 +73,11 @@
 .cte-chat-header .cte-tools { margin-left: auto; }
 .cte-messages { background: var(--preview-chat-bg); flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1em; padding: 1em 1.3em; }
 .cte-day { align-self: center; font-size: .7em; color: var(--preview-text-secondary); }
-.cte-message { max-width: 88%; }.cte-message p { padding: .75em 1em; border-radius: var(--preview-border-radius); background: var(--preview-received-message-bg); font-size: .9em; }
+.cte-message { max-width: 88%; }.cte-message p { padding: .75em 1em; border-radius: var(--preview-border-radius); background: var(--preview-received-message-bg); color: var(--preview-received-message-text, var(--preview-text-primary)); font-size: .9em; }
 .cte-message time { display: block; margin-top: .3em; font-size: .65em; color: var(--preview-text-secondary); }
 .cte-message-sent { align-self: flex-end; }.cte-message-sent p { background: var(--preview-sent-message-bg); color: var(--preview-sent-message-text); }.cte-message-sent time { text-align: right; }
 .cte-composer { display: flex; align-items: center; gap: .7em; padding: .8em; background: var(--preview-composer-bg); border-top: 1px solid var(--preview-border-color); }
-.cte-action { display: grid; place-items: center; width: 2.5em; height: 2.5em; flex-shrink: 0; border-radius: var(--preview-border-radius); background: var(--preview-accent-color); color: #fff; }
+.cte-action { display: grid; place-items: center; width: 2.5em; height: 2.5em; flex-shrink: 0; border-radius: var(--preview-border-radius); background: var(--preview-accent-color); color: var(--preview-on-accent, #fff); }
 .cte-input { display: flex; align-items: center; justify-content: space-between; gap: .5em; flex: 1; min-width: 0; padding: .7em; border-radius: var(--preview-border-radius); background: var(--preview-input-bg); border: 1px solid var(--preview-border-color); color: var(--preview-text-secondary); font-size: .85em; }
 .cte-input span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }.cte-input svg { color: var(--preview-accent-text); }
 @container (max-width: 420px) { .cte-row > small, .cte-preview-label span, .cte-nav small { display: none; } .cte-preview { padding: 3%; } .cte-chat-header .cte-tools svg:first-child { display: none; } .cte-mode button { gap: 5px; font-size: 11px; padding: 10px 4px; } }

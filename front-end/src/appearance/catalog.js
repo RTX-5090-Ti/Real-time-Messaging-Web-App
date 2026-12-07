@@ -27,6 +27,7 @@ export const ocean = Object.freeze({
     "canvas": "#eff8ff",
     "input": "#fff",
     "incoming": "#fff",
+    "incoming-text": "#0c2940",
     "outgoing": "#0369a1",
     "outgoing-text": "#fff",
     "outgoing-ring": "#7dd3fc",
@@ -60,6 +61,7 @@ export const ocean = Object.freeze({
     "canvas": "#0a1929",
     "input": "#142c40",
     "incoming": "#142c40",
+    "incoming-text": "#e0f2fe",
     "outgoing": "#0369a1",
     "outgoing-text": "#fff",
     "outgoing-ring": "#256084",
@@ -353,7 +355,7 @@ export function createAppearance({ id, kind = "custom", light = {}, dark = {} },
     }
     const palette = { ...base[mode], ...overrides };
     // Presets retain their opaque surfaces; Custom can vary workspace alpha only.
-    for (const [target, source] of Object.entries({ "workspace-panel": "panel", "workspace-canvas": "canvas", "workspace-header": "panel" }))
+    for (const [target, source] of Object.entries({ "incoming-text": "text", "workspace-panel": "panel", "workspace-canvas": "canvas", "workspace-header": "panel" }))
       palette[target] = overrides[target] ?? overrides[source] ?? base[mode][target];
     modes[mode] = Object.freeze(palette);
   }

@@ -1,11 +1,14 @@
 import mongoose from "mongoose";
-import { presetIds, defaultAppearance } from "../utils/appearance.js";
+import { presetIds, themeIds, defaultAppearance } from "../utils/appearance.js";
 
 const appearanceSchema = new mongoose.Schema({
-  type: { type: String, enum: ["preset", "custom"], required: true },
+  type: { type: String, enum: ["preset", "custom", "theme"], required: true },
   presetId: { type: String, enum: presetIds, required() { return this.type === "preset"; } },
   hue: { type: Number, min: 0, max: 359, validate: Number.isInteger, required() { return this.type === "custom"; } },
-  opacity: { type: Number, min: 20, max: 100, validate: Number.isInteger, required() { return this.type === "custom"; } },
+  opacity: { type: Number, min: 20, max: 100, validate: Number.isInteger, required() { return ["custom", "theme"].includes(this.type); } },
+  themeId: { type: String, enum: themeIds, required() { return this.type === "theme"; } },
+  backdropBlur: { type: Number, min: 0, max: 35, validate: Number.isInteger, required() { return this.type === "theme"; } },
+  borderVisibility: { type: Number, min: 0, max: 100, validate: Number.isInteger, required() { return this.type === "theme"; } },
   mode: { type: String, enum: ["light", "dark"], required() { return this.type === "custom"; } },
 }, { _id: false });
 
