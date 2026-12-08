@@ -5,6 +5,40 @@ const expired = () => ({ response: { status: 401, data: { code: "ACCESS_EXPIRED"
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 
 describe("refresh coordination", () => {
+  it("does not rotate tokens for a guest with no cookies", async () => {
+    let failure;
+    const raw = { get: vi.fn(), post: vi.fn() };
+    const session = createSessionClient(raw, { notify: vi.fn() });
+    const api = { interceptors: { response: { use: (_, reject) => { failure = reject; } } } };
+    installSessionInterceptor(api, session);
+    const error = { response: { status: 401, data: { code: "NO_SESSION" } }, config: { url: "/auth/me" } };
+    await expect(failure(error)).rejects.toBe(error);
+    await expect(session.refresh()).rejects.toMatchObject({ code: "SESSION_ENDED" });
+    expect(raw.get).not.toHaveBeenCalled();
+    expect(raw.post).not.toHaveBeenCalled();
+  });
+  it.each(["login", "register"])("does not announce %s success if HttpOnly cookies were not accepted", async action => {
+    const raw = { post: vi.fn().mockResolvedValue({ data: { user: { id: "user" } } }),
+      get: vi.fn().mockRejectedValue({ response: { status: 401, data: { code: "NO_SESSION" } } }) };
+    const notify = vi.fn();
+    const session = createSessionClient(raw, { notify });
+    await expect(session.authenticate(`/auth/${action}`, {})).rejects.toMatchObject({ code: "AUTH_COOKIE_UNAVAILABLE" });
+    expect(notify).not.toHaveBeenCalledWith("auth:started");
+    expect(raw.post).toHaveBeenCalledTimes(1);
+    await expect(session.refresh()).rejects.toMatchObject({ code: "SESSION_ENDED" });
+    raw.get.mockResolvedValue({ data: { user: { id: "user" } } });
+    await expect(session.authenticate("/auth/login", {})).resolves.toBeTruthy();
+    expect(notify).toHaveBeenCalledWith("auth:started");
+  });
+  it("stops recovery when refresh returns 200 but its cookies remain unavailable", async () => {
+    const raw = { get: vi.fn().mockRejectedValue(expired()), post: vi.fn().mockResolvedValue({ data: { ok: true } }) };
+    const notify = vi.fn();
+    const session = createSessionClient(raw, { notify });
+    await expect(session.refresh()).rejects.toBeTruthy();
+    await expect(session.refresh()).rejects.toMatchObject({ code: "SESSION_ENDED" });
+    expect(raw.post).toHaveBeenCalledTimes(1);
+    expect(notify).not.toHaveBeenCalledWith("auth:refreshed");
+  });
   it("socket revocation and logout completion end the same session only once", async () => {
     const gate = deferred();
     const notify = vi.fn();
@@ -45,6 +79,7 @@ describe("refresh coordination", () => {
     await vi.waitFor(() => expect(raw.post).toHaveBeenCalledTimes(1));
     const login = session.authenticate("/auth/login", {});
     expect(raw.post).toHaveBeenCalledTimes(1);
+    raw.get.mockResolvedValue({ data: { user: {} } });
     gate.resolve({});
     await Promise.all([pending, login]);
     expect(raw.post.mock.calls.map(call => call[0])).toEqual(["/auth/refresh", "/auth/login"]);
@@ -63,7 +98,7 @@ describe("refresh coordination", () => {
   });
   it("concurrent requests in a tab share one refresh", async () => {
     const gate = deferred();
-    const raw = { get: vi.fn().mockRejectedValue(expired()), post: vi.fn().mockReturnValue(gate.promise) };
+    const raw = { get: vi.fn().mockRejectedValueOnce(expired()).mockResolvedValue({}), post: vi.fn().mockReturnValue(gate.promise) };
     const notify = vi.fn();
     const session = createSessionClient(raw, { notify, lock: work => Promise.resolve().then(work) });
     const tasks = [session.refresh(), session.refresh(), session.refresh()];

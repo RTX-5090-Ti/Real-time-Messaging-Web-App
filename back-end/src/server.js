@@ -8,8 +8,11 @@ import { initSocket } from "./sockets/index.js";
 import { setIO } from "./sockets/io.js";
 import AuthSession from "./models/AuthSession.js";
 import RefreshToken from "./models/RefreshToken.js";
+import { corsOptions } from "./middlewares/csrf.js";
+import { validateRuntimeConfig } from "./config/runtime.js";
 
 const PORT = process.env.PORT || 5000;
+validateRuntimeConfig();
 
 await connectDB(process.env.MONGO_URI);
 await Promise.all([AuthSession.init(), RefreshToken.init()]);
@@ -17,10 +20,7 @@ await Promise.all([AuthSession.init(), RefreshToken.init()]);
 const httpSever = http.createServer(app);
 
 const io = new Server(httpSever, {
-  cors: {
-    origin: process.env.CLIENT_ORIGIN,
-    credentials: true,
-  },
+  cors: corsOptions,
 });
 
 process.on("unhandledRejection", (err) =>

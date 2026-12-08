@@ -28,6 +28,8 @@ export function createSessionClient(raw, { notify, lock = work => work() }) {
       catch (error) {
         if (!refreshable(error)) throw error;
         await raw.post("/auth/refresh");
+        // A 200 response alone does not prove the browser accepted Set-Cookie.
+        await raw.get("/auth/me");
       }
       if (stopped || run !== generation) throw sessionEnded();
       notify("auth:refreshed");
@@ -58,11 +60,28 @@ export function createSessionClient(raw, { notify, lock = work => work() }) {
       if (refreshing) await refreshing.catch(() => {});
       return await lock(async () => {
         const response = await raw.post(path, body);
+        try {
+          // Verify HttpOnly cookies through the server before navigating or connecting sockets.
+          await raw.get("/auth/me");
+        } catch (error) {
+          if (error?.response?.status === 401) {
+            ended(false);
+            const prefix = path === "/auth/register"
+              ? "Account created, but the browser could not keep your session. Do not register again; try signing in. "
+              : "Sign-in was accepted, but the browser could not keep your session. ";
+            throw Object.assign(new Error(prefix + "Check the site's cookie settings or contact support."), {
+              code: "AUTH_COOKIE_UNAVAILABLE", cause: error,
+            });
+          }
+          if (path === "/auth/register")
+            throw Object.assign(new Error("Account created, but session verification failed. Please try signing in."), { cause: error });
+          throw error;
+        }
         started();
         return response;
       });
     } catch (error) {
-      stopped = false;
+      stopped = terminated;
       throw error;
     }
   };

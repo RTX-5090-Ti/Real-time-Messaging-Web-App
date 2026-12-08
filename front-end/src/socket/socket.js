@@ -11,7 +11,7 @@ const recover = () => {
   recovering = refreshSession().then(() => {
     if (!ended && !socket.connected) socket.connect();
   }).catch(error => {
-    if (error?.response?.status !== 401 && !ended) {
+    if (error?.response?.status !== 401 && !["SESSION_ENDED", "AUTH_COOKIE_UNAVAILABLE"].includes(error?.code) && !ended) {
       clearTimeout(retryTimer);
       retryTimer = setTimeout(recover, 5000);
     }

@@ -1,4 +1,5 @@
-import { requireTrustedOrigin } from "./middlewares/csrf.js";
+import { requireTrustedOrigin, corsOptions } from "./middlewares/csrf.js";
+import { trustProxyHops } from "./config/runtime.js";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -17,12 +18,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set("trust proxy", trustProxyHops());
 
 app.use(
-  cors({
-    origin: process.env.CLIENT_ORIGIN,
-    credentials: true,
-  })
+  cors(corsOptions)
 );
 
 app.use(express.json());

@@ -235,3 +235,68 @@ manual testing in real browsers or a visual/mobile layout check.
 origin rejection, concurrent refresh, session revocation and socket expiry against
 real HTTP/Socket.IO and an isolated database. Frontend session tests cover retry
 limits, shared refresh, cross-tab locking, logout races and socket recovery.
+
+## Production authentication (Vercel + Render)
+
+Render must run with `NODE_ENV=production`, not the development value from the
+local example. With the current cross-site deployment, production cookies are
+HttpOnly, Secure, SameSite=None, host-only (no Domain). The access cookie uses
+Path=/ and a maximum lifetime of 900 seconds; the refresh cookie uses Path=/auth
+and the remaining lifetime of the 7-day AuthSession. Clearing cookies uses the
+same scope. HTTPS is required. Do not put JWT secrets in Vite variables.
+
+Set Render `CLIENT_ORIGIN=https://real-time-messaging-web-app-nine.vercel.app`.
+Multiple explicitly trusted origins may be comma-separated; HTTP CORS,
+Socket.IO CORS and CSRF use the same list. Wildcards and arbitrary URL paths
+are not accepted. Origin checks on mutations remain enabled.
+
+Set Vercel `VITE_API_URL=https://chat-app-backend-s9hk.onrender.com`.
+Leave `VITE_SOCKET_URL` unset/empty when HTTP and Socket.IO share the backend;
+otherwise set it to that same backend origin. Redeploy frontend after changing
+Vite variables, which are embedded during build. Keep the existing Giphy key.
+
+`TRUST_PROXY_HOPS` defaults to 0. For an ingress that demonstrably has one
+trusted proxy hop, configure 1 so IP-based limits use the client instead of
+the proxy address. Verify the actual proxy chain before increasing this value;
+never blindly trust arbitrary forwarded headers. This setting does not fix
+SameSite or browser cookie blocking. Render startup now rejects development
+mode, and production startup validates origins, JWT secret presence, cookie
+name separation and access-token TTL without logging secret values.
+
+An anonymous GET /auth/me returns 401 NO_SESSION, without attempting refresh.
+An expired/missing access cookie with a refresh cookie is still eligible for
+refresh. Login/register and refresh success are verified with a raw /auth/me
+request before announcing success, preventing a success/redirect loop when the
+browser rejected cookies. Register may have already created the account before
+that verification fails; use Login rather than repeatedly registering.
+
+### Browser policy and deployment alternatives
+
+SameSite=None; Secure permits cross-site cookies but does not override browser
+third-party-cookie blocking. If DevTools still reports blocking after the
+production flags are correct, the preferred deployment is custom HTTPS sibling
+domains such as app.example.com (Vercel) and api.example.com (Render). Both API
+and Socket.IO must use api.example.com; keep cookies host-only on the API and
+update CLIENT_ORIGIN. There is no need to share JWTs with frontend JavaScript.
+
+Another option is one origin served by Render or a reverse proxy that supports
+both HTTP and Socket.IO polling/WebSocket upgrade. A Vercel HTTP-only /api
+rewrite is not a complete fix: cookies set on the frontend host cannot
+authenticate a socket still connecting directly to onrender.com. Also a
+/api/auth prefix requires a matching refresh-cookie Path. Validate websocket
+proxy support, path mapping, Origin forwarding and no-store caching before
+adopting that topology. No routing or deployment architecture is changed here.
+
+After redeploy, check Login/Register responses and the browser's cookie Issues:
+both cookies must be stored and sent on /auth/me; only the access cookie needs
+to accompany /socket.io. Verify refresh after access expiry, reload, logout,
+two tabs, session revocation and mobile Safari/Chrome. A fresh guest's 401 is
+expected; a 200/201 login followed by NO_SESSION is a cookie transport failure.
+Check 403 UNTRUSTED_ORIGIN, validation errors, 409 duplicate email and server
+errors separately instead of treating every auth failure as a token problem.
+
+`back-end/test/production-auth.test.js` tests production headers, origin lists,
+CSRF, unauthenticated sockets and configuration guards without MongoDB. The
+existing isolated auth integration suite tests real login/register, rotation,
+expiry, revocation and authenticated sockets. Node cookie tests cannot emulate
+browser third-party-cookie policies; real-browser verification is still needed.
