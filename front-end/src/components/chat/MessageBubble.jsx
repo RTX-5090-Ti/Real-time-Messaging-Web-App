@@ -25,6 +25,7 @@ export function MessageBubble({
   const mine = msg.from === "me";
   const attachments = Array.isArray(msg.attachments) ? msg.attachments : [];
 
+  const [mobileActions, setMobileActions] = useState(false);
   const [openReact, setOpenReact] = useState(false);
   const [openMore, setOpenMore] = useState(false);
 
@@ -58,19 +59,20 @@ export function MessageBubble({
   const wrapClass = ["group relative w-full flex-1 min-w-0"].join(" ");
 
   const rowClass = [
-    "flex items-center gap-2 w-full max-w-full",
+    "message-row flex items-center gap-2 w-full max-w-full",
+    mobileActions ? "message-actions-expanded" : "",
     mine ? "justify-end" : "justify-start",
   ].join(" ");
 
   // IMPORTANT: bubble + actionbar phải fit trong 100% => trừ ~88px (2 nút + gap)
   const bubbleWrapClass =
-    "min-w-0 max-w-[calc(85%-88px)] sm:max-w-[calc(70%-88px)]";
+    "message-bubble-wrap min-w-0 max-w-[calc(100%-120px)] xl:max-w-[70%]";
 
   const actionBarClass = [
-    "z-30 flex items-center gap-2 shrink-0",
+    "message-actions z-30 flex items-center gap-2 shrink-0",
     openReact || openMore
       ? "opacity-100 pointer-events-auto"
-      : "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto",
+      : "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto",
     "transition",
   ].join(" ");
 
@@ -88,7 +90,7 @@ export function MessageBubble({
   }
 
   return (
-    <div className="flex w-full">
+    <div className={`message-item flex w-full ${mine ? "message-mine" : "message-other"}`}>
       {!mine ? (
         <img
           src={msg.avatarUrl || msg.avatar}
@@ -185,6 +187,13 @@ export function MessageBubble({
             </div>
 
             {/* not mine => action bar nằm bên PHẢI bubble */}
+            <button
+              type="button"
+              className="message-actions-toggle"
+              aria-label="Message actions"
+              aria-expanded={mobileActions}
+              onClick={() => { setMobileActions(value => !value); setOpenReact(false); setOpenMore(false); }}
+            >•••</button>
             {!mine ? (
               <MessageActionBar
                 mine={mine}

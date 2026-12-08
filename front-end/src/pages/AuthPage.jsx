@@ -40,7 +40,7 @@ export default function AuthPage() {
     setStatus("loading"); setAttempt(value => value + 1);
   }} />;
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc]">
+    <div className="auth-page min-h-screen flex items-center justify-center px-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc]">
       <AuthCard
         rightPanelActive={rightPanelActive}
         onSignIn={() => setRightPanelActive(false)}

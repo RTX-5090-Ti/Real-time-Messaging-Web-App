@@ -89,7 +89,7 @@ export default function CreateGroupModal({
     >
       <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
 
-      <div className="chat-appearance-panel relative w-[640px] max-w-[92vw] rounded-3xl bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden">
+      <div className="responsive-dialog chat-appearance-panel relative w-[640px] max-w-[92vw] rounded-3xl bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden">
         {/* header */}
         <div className="flex items-center justify-between px-5 border-b h-14 border-zinc-200">
           <div className="font-semibold text-zinc-900">Create group chat</div>
@@ -167,7 +167,7 @@ export default function CreateGroupModal({
 
           {/* friend search */}
           <div className="flex items-center gap-2">
-            <div className="flex-1 px-4 py-3 border rounded-2xl border-zinc-200 bg-zinc-50">
+            <div className="min-w-0 flex-1 px-4 py-3 border rounded-2xl border-zinc-200 bg-zinc-50">
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}

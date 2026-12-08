@@ -21,7 +21,7 @@ export default function ImageLightboxModal({ open, src, alt, onClose }) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[200]">
+    <div className="image-lightbox fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-label="Image preview">
       {/* ✅ Overlay nằm dưới */}
       <div
         className="absolute inset-0 z-0 bg-black/70"

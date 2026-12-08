@@ -91,6 +91,13 @@ export default function Composer({
   const emojiBoxRef = useRef(null);
   const inputRef = useRef(null);
 
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = `${Math.min(Math.max(input.scrollHeight, 24), 120)}px`;
+  }, [text]);
+
   const insertAtCursor = (emoji) => {
     const el = inputRef.current;
 
@@ -140,8 +147,8 @@ export default function Composer({
   }, [emojiOpen]);
 
   return (
-    <div className="chat-composer p-3 bg-white border-t dark:bg-zinc-950 sm:p-4 border-zinc-200 dark:border-zinc-800">
-      <div className="flex items-end gap-3">
+    <div className="chat-composer shrink-0 p-3 bg-white border-t dark:bg-zinc-950 sm:p-4 border-zinc-200 dark:border-zinc-800">
+      <div className="composer-row flex items-end gap-3">
         {/* Attach */}
         <div ref={attachWrapRef} className="relative">
           <input
@@ -250,7 +257,7 @@ export default function Composer({
           {/* GIF Picker Panel */}
           <div
             className={[
-              "chat-appearance-panel absolute bottom-full left-0 mb-2 w-[92vw] w-[360px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden",
+              "chat-appearance-panel absolute bottom-full left-0 mb-2 composer-picker w-[min(360px,calc(100vw-24px))] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden",
               "origin-bottom-left transition-all duration-200 ease-out",
               gifOpen
                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
@@ -343,7 +350,7 @@ export default function Composer({
           {/* Sticker Picker Panel */}
           <div
             className={[
-              "chat-appearance-panel absolute bottom-full left-0 mb-2 w-[92vw] w-[320px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden",
+              "chat-appearance-panel absolute bottom-full left-0 mb-2 composer-picker w-[min(320px,calc(100vw-24px))] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden",
               "origin-bottom-left transition-all duration-200 ease-out",
               stickerOpen
                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
@@ -499,7 +506,7 @@ export default function Composer({
               }}
               onBlur={() => stopTyping()}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !window.matchMedia("(pointer: coarse)").matches) {
                   e.preventDefault();
                   handleSend();
                 }
@@ -566,7 +573,7 @@ export default function Composer({
               <div
                 ref={emojiBoxRef}
                 className={[
-                  "chat-appearance-panel absolute right-0 bottom-[calc(100%+10px)] z-[80]",
+                  "composer-emoji-picker chat-appearance-panel absolute right-0 bottom-[calc(100%+10px)] z-[80]",
                   "rounded-2xl overflow-hidden",
                   "shadow-xl ring-1 ring-zinc-200 dark:ring-zinc-700 bg-white dark:bg-zinc-950",
                 ].join(" ")}
@@ -576,8 +583,8 @@ export default function Composer({
                   theme={emojiTheme}
                   lazyLoadEmojis
                   searchPlaceHolder="Search emoji…"
-                  width={360}
-                  height={420}
+                  width="100%"
+                  height="min(420px, 50dvh, calc(var(--app-viewport-height, 100dvh) - 100px))"
                   onEmojiClick={(emojiData) => {
                     insertAtCursor(emojiData.emoji);
                     // thích chọn xong auto đóng thì mở dòng này:

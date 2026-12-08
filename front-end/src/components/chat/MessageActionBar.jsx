@@ -77,7 +77,7 @@ export function MessageActionBar({
       {openReact ? (
         <div
           className={[
-            "absolute bottom-full mb-2 z-40",
+            "message-reaction-picker absolute bottom-full mb-2 z-40",
             "left-1/2 -translate-x-1/2",
             "flex items-center gap-1 rounded-full bg-white dark:bg-zinc-900 px-2 py-1 shadow-lg ring-1 ring-zinc-200 dark:ring-zinc-700",
           ].join(" ")}
@@ -123,7 +123,7 @@ export function MessageActionBar({
       {openMore ? (
         <div
           className={[
-            "absolute bottom-full mb-2 z-50",
+            "message-more-menu absolute bottom-full mb-2 z-50",
             mine ? "left-0" : "right-0",
             "min-w-[160px] overflow-hidden rounded-xl bg-white dark:bg-zinc-900 shadow-lg ring-1 ring-zinc-200 dark:ring-zinc-700",
           ].join(" ")}

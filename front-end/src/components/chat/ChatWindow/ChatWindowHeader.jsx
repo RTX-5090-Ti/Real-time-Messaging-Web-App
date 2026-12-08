@@ -26,17 +26,18 @@ export default function ChatWindowHeader({
       className={[
         "chat-header border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950",
         "px-3 sm:px-5 py-2 sm:py-0",
-        "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2",
-        "sm:h-16",
+        "flex flex-wrap items-center justify-between gap-2",
+        "shrink-0",
       ].join(" ")}
     >
       {/* Left */}
-      <div className="flex items-center min-w-0 gap-3">
+      <div className="chat-header-identity flex items-center min-w-0 gap-3">
         {onBack ? (
           <button
             type="button"
             onClick={onBack}
-            className="grid cursor-pointer sm:hidden w-9 h-9 rounded-xl place-items-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-100 shrink-0"
+            className="grid cursor-pointer md:hidden w-11 h-11 rounded-xl place-items-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-100 shrink-0"
+            aria-label="Back to conversations"
             title="Back"
           >
             ←
@@ -56,8 +57,8 @@ export default function ChatWindowHeader({
       </div>
 
       {/* Right */}
-      <div className="flex flex-col w-full gap-2 sm:w-auto sm:flex-row sm:items-center">
-        <div className="flex items-center justify-end gap-2 sm:justify-normal">
+      <div className="chat-header-tools">
+        <div className="chat-header-actions flex items-center justify-end gap-1">
           <Icon
             tooltip="Search messages"
             onClick={onToggleSearch}
@@ -114,7 +115,7 @@ export default function ChatWindowHeader({
               "chat-search-panel bg-white dark:bg-zinc-950 overflow-hidden",
               "transition-[max-height,opacity,transform] duration-200 ease-out",
               isSearchOpen
-                ? "max-h-24 opacity-100 translate-y-0"
+                ? "opacity-100 translate-y-0"
                 : "max-h-0 opacity-0 -translate-y-1",
             ].join(" ")}
           >
@@ -124,7 +125,7 @@ export default function ChatWindowHeader({
                 ref={searchInputRef}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search within a conversation"
-                className="chat-search-input h-10 px-3 text-sm border outline-none w-full sm:w-[260px] rounded-xl border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:ring-2 focus:ring-violet-200"
+                className="chat-search-input h-10 px-3 text-sm border outline-none min-w-0 flex-1 w-0 rounded-xl border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:ring-2 focus:ring-violet-200"
                 autoFocus
               />
 

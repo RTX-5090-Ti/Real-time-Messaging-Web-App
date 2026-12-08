@@ -41,7 +41,7 @@ export default function NotificationsDropdown({
   };
 
   return (
-    <div className="absolute right-0 top-[48px] z-[60] w-[360px] max-w-[86vw]">
+    <div className="notifications-popover absolute right-0 top-[48px] z-[60] w-[360px] max-w-[86vw]">
       <div className="chat-appearance-panel overflow-hidden bg-white shadow-xl rounded-2xl ring-1 ring-black/10">
         <div className="flex items-center justify-between h-12 px-4 border-b border-zinc-200">
           <div className="font-semibold text-zinc-900">Notifications</div>

@@ -37,7 +37,7 @@ export default function ConfirmModal({
       />
 
       <div className="absolute inset-0 grid p-4 place-items-center">
-        <div className="chat-appearance-panel w-full max-w-[380px] rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-xl p-5">
+        <div className="responsive-dialog chat-appearance-panel w-full max-w-[380px] rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-xl p-5">
           <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
             {title}
           </h3>

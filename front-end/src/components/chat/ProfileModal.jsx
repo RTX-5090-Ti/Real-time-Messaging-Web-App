@@ -154,7 +154,7 @@ export default function ProfileModal({ open, onClose, me, setMe, embedded = fals
 
       {/* modal */}
       <div className={embedded ? "" : "absolute inset-0 grid p-4 place-items-center"}>
-        <div className={embedded ? "chat-appearance-panel overflow-hidden rounded-2xl bg-white text-zinc-900" : "chat-appearance-panel w-full max-w-[520px] rounded-2xl overflow-hidden bg-white text-zinc-900 shadow-2xl ring-1 ring-zinc-200"}>
+        <div className={embedded ? "chat-appearance-panel overflow-hidden rounded-2xl bg-white text-zinc-900" : "responsive-dialog profile-dialog chat-appearance-panel w-full max-w-[520px] rounded-2xl overflow-hidden bg-white text-zinc-900 shadow-2xl ring-1 ring-zinc-200"}>
           {/* header */}
           <div className="flex items-center justify-between px-4 py-3 border-b bg-white/95 border-zinc-200">
             <div className="flex items-center gap-2">
@@ -297,7 +297,7 @@ export default function ProfileModal({ open, onClose, me, setMe, embedded = fals
                     Personal information
                   </div>
 
-                  <div className="grid grid-cols-[140px_1fr] gap-y-3 text-sm">
+                  <div className="profile-details grid grid-cols-[140px_1fr] gap-y-3 text-sm">
                     <div className="text-zinc-500">Sex</div>
                     <div>
                       {genderLabel || (

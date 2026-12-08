@@ -14,13 +14,14 @@ export default function AuthCard({
   return (
     <div
       className={[
-        "relative isolate overflow-hidden bg-white rounded-[10px]",
+        "auth-card relative isolate overflow-hidden bg-white rounded-[10px]",
         "w-full max-w-[768px] min-h-[480px]",
         "shadow-[0_5px_10px_rgba(0,0,0,0.25),_0_5px_5px_rgba(0,0,0,0.22)]",
       ].join(" ")}
     >
       {/* Sign In */}
       <div
+        inert={rightPanelActive}
         className={[
           "absolute top-0 left-0 h-full w-1/2 z-[10]",
           "transition-transform duration-700 ease-in-out",
@@ -39,6 +40,7 @@ export default function AuthCard({
 
       {/* Sign Up */}
       <div
+        inert={!rightPanelActive}
         className={[
           "absolute top-0 left-0 h-full w-1/2",
           "transition-transform duration-700 ease-in-out",

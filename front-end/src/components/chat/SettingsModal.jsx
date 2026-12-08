@@ -42,15 +42,15 @@ export default function SettingsModal({ onClose, themeMode, setThemeMode, me, se
   const current = sections.find(item => item.id === section);
 
   return createPortal(
-    <div {...appearanceBoundary(displayPreset)} className={`fixed inset-0 z-[130] grid place-items-center bg-slate-950/45 p-3 backdrop-blur-sm sm:p-6 ${displayPreset?.mode === "dark" ? "dark" : ""}`} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div {...appearanceBoundary(displayPreset)} className={`settings-overlay fixed inset-0 z-[130] grid place-items-center bg-slate-950/45 p-3 backdrop-blur-sm sm:p-6 ${displayPreset?.mode === "dark" ? "dark" : ""}`} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="settings-title" className="chat-appearance-panel settings-dialog flex h-[min(820px,92dvh)] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white text-zinc-900 shadow-2xl outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
         <header className="flex items-center justify-between border-b border-zinc-100 px-5 py-4 dark:border-zinc-800 sm:px-7">
           <h2 id="settings-title" className="text-xl font-semibold tracking-tight">Settings</h2>
           <button type="button" onClick={onClose} aria-label="Close settings" className="grid size-9 cursor-pointer place-items-center rounded-xl text-zinc-500 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-violet-500 dark:hover:bg-zinc-800">✕</button>
         </header>
-        <div className="flex min-h-0 flex-1">
-          <nav aria-label="Settings sections" className="w-28 shrink-0 space-y-2 border-r border-zinc-100 bg-zinc-50/80 p-2 dark:border-zinc-800 dark:bg-zinc-950/40 sm:w-48 sm:p-4">
-            {sections.map(item => <button type="button" key={item.id} aria-current={section === item.id ? "page" : undefined} onClick={() => setSection(item.id)} className={`w-full cursor-pointer rounded-xl px-3 py-3 text-left text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-violet-500 ${section === item.id ? "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300" : "text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}>{item.label}</button>)}
+        <div className="settings-body flex min-h-0 flex-1">
+          <nav aria-label="Settings sections" className="settings-navigation w-28 shrink-0 space-y-2 border-r border-zinc-100 bg-zinc-50/80 p-2 dark:border-zinc-800 dark:bg-zinc-950/40 sm:w-48 sm:p-4">
+            {sections.map(item => <button type="button" key={item.id} aria-current={section === item.id ? "page" : undefined} onClick={event => { setSection(item.id); event.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" }); }} className={`w-full cursor-pointer rounded-xl px-3 py-3 text-left text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-violet-500 ${section === item.id ? "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300" : "text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}>{item.label}</button>)}
           </nav>
           <section aria-label={current.label} className="settings-content min-w-0 flex-1 overflow-y-auto p-4 sm:p-7">
             {section !== "chat" && <><h3 className="text-lg font-semibold">{current.label}</h3>

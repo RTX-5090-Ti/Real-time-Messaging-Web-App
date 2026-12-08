@@ -210,11 +210,13 @@ function NavButton({ active, label, badge, onClick, children }) {
     <button
       onClick={onClick}
       className={[
-        "relative w-full py-3 grid place-items-center rounded-2xl transition cursor-pointer",
+        "chat-nav-button relative w-full py-3 grid place-items-center rounded-2xl transition cursor-pointer",
         active
           ? "bg-white/10 text-white"
           : "text-white/70 hover:bg-white/10 hover:text-white",
       ].join(" ")}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
       title={label}
       type="button"
     >
@@ -412,7 +414,7 @@ export default function Sidebar({
   }, [notificationsOpen, onCloseNotifications]);
 
   return (
-    <aside className="chat-sidebar w-full h-full min-h-0 md:w-[400px] md:shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex">
+    <aside className="chat-sidebar w-full h-full min-h-0 md:w-[320px] lg:w-[360px] xl:w-[400px] md:shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex">
       {/* LEFT NAV */}
       <div className="chat-navigation w-16 sm:w-[92px] bg-zinc-900 text-white flex flex-col items-center py-4 gap-3">
         {/* Nút nhấn avatar view Profile */}
@@ -430,7 +432,7 @@ export default function Sidebar({
           />
         </button>
 
-        <div className="w-full px-3 mt-2 space-y-2">
+        <div className="chat-nav-primary w-full px-3 mt-2 space-y-2">
           <NavButton
             active={tab === "chats"}
             label="All chats"
@@ -483,7 +485,7 @@ export default function Sidebar({
           </NavButton>
         </div>
 
-        <div className="w-full px-3 mt-auto space-y-2">
+        <div className="chat-nav-secondary w-full px-3 mt-auto space-y-2">
           {/* Nút nhấn "Profile" mở profile */}
 
           {/* THEME (System / Light / Dark) - đặt trên avatar */}

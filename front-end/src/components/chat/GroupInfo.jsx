@@ -304,7 +304,7 @@ export default function GroupInfo({
       {/* MOBILE overlay */}
       <div
         className={[
-          "fixed inset-0 z-[150] lg:hidden transition-opacity duration-200",
+          "chat-info-overlay fixed inset-0 z-[150] xl:hidden transition-opacity duration-200",
           open ? "opacity-100" : "opacity-0 pointer-events-none",
         ].join(" ")}
       >
@@ -312,7 +312,7 @@ export default function GroupInfo({
 
         <aside
           className={[
-            "chat-appearance-panel absolute right-0 top-0 h-full w-[92vw] max-w-[330px] bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-zinc-800 flex flex-col",
+            "chat-info-drawer chat-appearance-panel absolute right-0 top-0 h-full w-[92vw] max-w-[330px] bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-zinc-800 flex flex-col",
             "transition-transform duration-200 ease-out",
             open ? "translate-x-0" : "translate-x-full",
           ].join(" ")}
@@ -517,7 +517,7 @@ export default function GroupInfo({
       {/* DESKTOP (lg) */}
       <aside
         className={[
-          "chat-appearance-panel chat-conversation-info hidden lg:flex shrink-0 bg-white dark:bg-zinc-950 overflow-hidden",
+          "chat-appearance-panel chat-conversation-info hidden xl:flex shrink-0 bg-white dark:bg-zinc-950 overflow-hidden",
           "transition-[width] duration-300 ease-in-out",
           open
             ? "w-[330px] border-l border-zinc-200 dark:border-zinc-800"

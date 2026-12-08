@@ -1330,7 +1330,7 @@ export default function ChatPage() {
             onMouseDown={closeRecallModal}
           >
             <div
-              className="chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
+              className="responsive-dialog chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
               onMouseDown={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
@@ -1371,7 +1371,7 @@ export default function ChatPage() {
             onMouseDown={closeEditModal}
           >
             <div
-              className="chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
+              className="responsive-dialog chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
               onMouseDown={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
@@ -1424,7 +1424,7 @@ export default function ChatPage() {
             onMouseDown={closeDeleteModal} // click ra ngoài là đóng
           >
             <div
-              className="chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
+              className="responsive-dialog chat-appearance-panel w-full max-w-md p-5 bg-white shadow-xl rounded-2xl ring-1 ring-black/5"
               onMouseDown={(e) => e.stopPropagation()} // click trong box không đóng
               role="dialog"
               aria-modal="true"

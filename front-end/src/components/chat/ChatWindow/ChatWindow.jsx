@@ -259,7 +259,7 @@ export default function ChatWindow({
               onMouseDown={() => setPinnedOpen(false)}
             >
               <div
-                className="chat-appearance-panel w-full max-w-md overflow-hidden bg-white shadow-xl dark:bg-zinc-950 rounded-2xl ring-1 ring-black/5 dark:ring-zinc-800"
+                className="responsive-dialog chat-appearance-panel w-full max-w-md overflow-hidden bg-white shadow-xl dark:bg-zinc-950 rounded-2xl ring-1 ring-black/5 dark:ring-zinc-800"
                 onMouseDown={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
