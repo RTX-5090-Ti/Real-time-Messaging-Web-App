@@ -1,6 +1,8 @@
 import { useMemo, useRef, useEffect, useState } from "react";
 import SettingsModal from "./SettingsModal.jsx";
 import NotificationsDropdown from "./NotificationsDropdown.jsx";
+import ConversationFocusMenu from "./ConversationFocusMenu.jsx";
+import { useLongPress } from "../../hooks/useLongPress.js";
 
 function ChatItem({
   c,
@@ -11,11 +13,18 @@ function ChatItem({
   onReport,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [touchMenu, setTouchMenu] = useState(false);
   const menuRef = useRef(null);
   const btnRef = useRef(null);
+  const rowRef = useRef(null);
+  const { consumeClick, ...longPressHandlers } = useLongPress(() => {
+    setTouchMenu(true);
+    setMenuOpen(true);
+  });
 
   const toggleMenu = (e) => {
     e.stopPropagation();
+    setTouchMenu(false);
     setMenuOpen((v) => !v);
   };
 
@@ -37,27 +46,27 @@ function ChatItem({
 
     document.addEventListener("mousedown", onDown);
     document.addEventListener("touchstart", onDown);
+    const onKey = event => { if (event.key === "Escape") setMenuOpen(false); };
+    const onScroll = event => {
+      if (event.target === menuRef.current?.closest(".conversation-focus-panel")) return;
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("scroll", onScroll, true);
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("touchstart", onDown);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("scroll", onScroll, true);
     };
   }, [menuOpen]);
 
-  return (
-    <button
-      onClick={() => onSelectChat(c.id)}
-      className={[
-        "chat-conversation-row group relative w-full text-left rounded-2xl p-3 flex gap-3 items-center transition cursor-pointer",
-        active
-          ? "chat-conversation-selected bg-violet-50 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:ring-violet-500/30"
-          : "hover:bg-zinc-50 dark:hover:bg-zinc-900/60",
-      ].join(" ")}
-      type="button"
-    >
+  const rowContent = <>
       <img
+        draggable={false}
         src={c.avatar}
         alt={c.name}
-        className="object-cover w-11 h-11 rounded-2xl"
+        className="object-cover w-11 h-11 shrink-0 rounded-2xl"
       />
 
       <div className="flex-1 min-w-0">
@@ -66,13 +75,14 @@ function ChatItem({
             {c.name}
           </p>
 
-          <p className="text-xs text-zinc-400 dark:text-zinc-400 shrink-0">
+          <p className="text-xs text-zinc-400 dark:text-zinc-400 shrink-0 tabular-nums">
             {c.time}
           </p>
         </div>
+        <div className="flex items-center gap-2">
         <p
           className={[
-            "text-sm truncate",
+            "min-w-0 flex-1 text-sm truncate",
             active
               ? "text-zinc-600 dark:text-zinc-200"
               : "text-zinc-500 dark:text-zinc-300",
@@ -80,37 +90,29 @@ function ChatItem({
         >
           {c.lastMessage}
         </p>
+        {c.unread > 0 && <span className="chat-unread inline-flex md:hidden shrink-0 items-center justify-center h-6 px-2 text-xs font-bold text-white bg-orange-500 rounded-full min-w-6">
+          {c.unread}
+        </span>}
+        </div>
       </div>
 
       {c.unread > 0 ? (
-        <span className="chat-unread inline-flex items-center justify-center h-6 px-2 text-xs font-bold text-white bg-orange-500 rounded-full min-w-6">
+        <span className="chat-unread hidden md:inline-flex items-center justify-center h-6 px-2 text-xs font-bold text-white bg-orange-500 rounded-full min-w-6">
           {c.unread}
         </span>
       ) : (
-        <span className="w-6 h-6" />
+        <span className="hidden md:block w-6 h-6" />
       )}
 
-      {/* Nút 3 chấm */}
-      <div
-        ref={btnRef}
-        className="chat-menu-trigger absolute items-center justify-center hidden w-8 h-8 transition scale-90 -translate-y-1/2 rounded-full opacity-0 right-3 top-1/2 group-hover:flex group-hover:opacity-100 group-hover:scale-100 group-hover:bg-violet-100/60 dark:group-hover:bg-white/10 hover:bg-violet-200 dark:hover:bg-white/15 active:bg-violet-300"
-        onClick={toggleMenu}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          className="w-5 h-5 text-violet-700 dark:text-violet-200"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <circle cx="5" cy="12" r="1.6" />
-          <circle cx="12" cy="12" r="1.6" />
-          <circle cx="19" cy="12" r="1.6" />
-        </svg>
-      </div>
-
-      {/* Menu box */}
+  </>;
+  const menu = (
       <div
         ref={menuRef}
+        role="menu"
+        aria-label={`Options for ${c.name}`}
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+        data-touch-menu={touchMenu || undefined}
         onClick={(e) => e.stopPropagation()}
         className={[
           "chat-conversation-menu absolute right-3 top-1/2 translate-y-3 z-30",
@@ -190,7 +192,50 @@ function ChatItem({
           </div>
         ))}
       </div>
+  );
+
+  return (
+    <>
+    <button
+      ref={rowRef}
+      {...longPressHandlers}
+      onClick={event => { if (!consumeClick(event)) onSelectChat(c.id); }}
+      className={[
+        "chat-conversation-row group relative w-full text-left rounded-2xl p-3 flex gap-3 items-center transition cursor-pointer",
+        active
+          ? "chat-conversation-selected bg-violet-50 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:ring-violet-500/30"
+          : "hover:bg-zinc-50 dark:hover:bg-zinc-900/60",
+      ].join(" ")}
+      type="button"
+    >
+      {rowContent}
+
+      {/* Nút 3 chấm */}
+      <div
+        ref={btnRef}
+        className="chat-menu-trigger absolute items-center justify-center hidden w-8 h-8 transition scale-90 -translate-y-1/2 rounded-full opacity-0 right-3 top-1/2 group-hover:flex group-hover:opacity-100 group-hover:scale-100 group-hover:bg-violet-100/60 dark:group-hover:bg-white/10 hover:bg-violet-200 dark:hover:bg-white/15 active:bg-violet-300"
+        onClick={toggleMenu}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="w-5 h-5 text-violet-700 dark:text-violet-200"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <circle cx="5" cy="12" r="1.6" />
+          <circle cx="12" cy="12" r="1.6" />
+          <circle cx="19" cy="12" r="1.6" />
+        </svg>
+      </div>
+
+      {/* Menu box */}
+      {!touchMenu && menu}
     </button>
+    {touchMenu && menuOpen && <ConversationFocusMenu anchorRef={rowRef} onClose={() => setMenuOpen(false)}>
+      <div className="chat-conversation-focus-row chat-appearance-panel rounded-2xl p-3 flex gap-3 items-center text-left">{rowContent}</div>
+      {menu}
+    </ConversationFocusMenu>}
+    </>
   );
 }
 
@@ -421,7 +466,8 @@ export default function Sidebar({
 
         <button
           onClick={onProfile}
-          className=" w-12 h-12 rounded-full overflow-hidden cursor-pointer transition outline-none focus:outline-none focus:ring-0  hover:bg-white/10 hover:shadow-[0_0_0_3px_rgba(255,255,255,0.25)]"
+          className="chat-nav-avatar w-12 h-12 rounded-full overflow-hidden cursor-pointer transition outline-none focus:outline-none focus:ring-0  hover:bg-white/10 hover:shadow-[0_0_0_3px_rgba(255,255,255,0.25)]"
+          aria-label="Profile"
           title="Profile"
           type="button"
         >

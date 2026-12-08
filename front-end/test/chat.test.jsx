@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { themes } from "../src/appearance/themes.js";
 import ChatPage from "../src/pages/ChatPage.jsx";
 import { useChatHistory } from "../src/hooks/chat/useChatHistory.js";
@@ -63,6 +63,34 @@ function useHistoryHarness(activeChatId = cid) {
 }
 
 describe("chat page after login", () => {
+  it("long-presses a conversation to open its menu without entering the chat", async () => {
+    render(<MemoryRouter><ChatPage /></MemoryRouter>);
+    const names = await screen.findAllByText("Bravo");
+    const row = names.map(name => name.closest(".chat-conversation-row")).find(Boolean);
+    const touch = type => {
+      const event = new MouseEvent(type, { bubbles: true, clientX: 20, clientY: 20 });
+      Object.defineProperties(event, { pointerType: { value: "touch" }, pointerId: { value: 1 }, isPrimary: { value: true } });
+      fireEvent(row, event);
+    };
+    vi.useFakeTimers();
+    touch("pointerdown");
+    act(() => vi.advanceTimersByTime(500));
+    touch("pointerup");
+    fireEvent.click(row);
+    expect(screen.getByRole("menu", { name: "Options for Bravo" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Conversation options" })).toBeTruthy();
+    expect(document.querySelector(".conversation-focus-preview").textContent).toContain("Bravo");
+    expect(screen.getByRole("menuitem", { name: "View profile" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Delete chat" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Report" })).toBeTruthy();
+    expect(document.querySelector(".chat-sidebar").parentElement.classList.contains("hidden")).toBe(false);
+    fireEvent.click(document.querySelector(".conversation-focus-backdrop"), { detail: 1 });
+    fireEvent.scroll(document.querySelector(".conversation-focus-panel"));
+    expect(screen.getByRole("dialog", { name: "Conversation options" })).toBeTruthy();
+    fireEvent.pointerDown(document.querySelector(".conversation-focus-backdrop"));
+    fireEvent.click(document.querySelector(".conversation-focus-backdrop"), { detail: 1 });
+    expect(screen.queryByRole("menu", { name: "Options for Bravo" })).toBeNull();
+  });
   it("persists all themes only on Apply and restores the saved theme after remount", async () => {
     localStorage.setItem("theme_mode", "dark");
     let saved = { type: "preset", presetId: "violet" };
@@ -213,7 +241,7 @@ describe("chat page after login", () => {
     expect(localStorage.getItem("theme_mode")).toBe("dark");
     fireEvent.click(screen.getByRole("radio", { name: /Light/ }));
     expect(document.documentElement.classList.contains("dark")).toBe(false);
-    fireEvent.click(screen.getByRole("button", { name: "Profile" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Settings sections" })).getByRole("button", { name: "Profile" }));
     expect(screen.getByText("Account information")).toBeTruthy();
     fireEvent.click(screen.getByTitle("Edit"));
     expect(screen.getByText("Update personal information")).toBeTruthy();

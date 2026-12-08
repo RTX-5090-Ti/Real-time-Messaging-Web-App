@@ -1,4 +1,45 @@
 /* Layout only: colors continue to come from the active appearance. */
+.chat-conversation-row { touch-action: pan-y pinch-zoom; }
+@media (pointer: coarse) {
+  .chat-conversation-row { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+}
+.conversation-focus-overlay { position: fixed; inset: 0; z-index: 180; }
+.conversation-focus-backdrop { position: absolute; inset: 0; background: #0008; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); touch-action: none; }
+.conversation-focus-preview, .conversation-focus-panel { position: absolute; }
+.conversation-focus-preview { overflow: hidden; border-radius: 16px; box-shadow: 0 8px 28px #0003; }
+.chat-conversation-focus-row { height: 100%; background: var(--appearance-panel, #fff); }
+.dark .chat-conversation-focus-row { background: var(--appearance-panel, #27272a); }
+.conversation-focus-panel { overflow-y: auto; overscroll-behavior: contain; border-radius: 14px; box-shadow: 0 12px 36px #0004; }
+.conversation-focus-panel .chat-conversation-menu[data-touch-menu="true"] {
+  /* Tailwind v4 uses individual translate/scale properties, not just transform. */
+  position: static; width: 100%; margin: 0; transform: none; translate: none; scale: none; opacity: 1; pointer-events: auto;
+}
+.conversation-focus-panel [role="menuitem"] { min-height: 48px; }
+.conversation-focus-backdrop { animation: conversation-backdrop-in 180ms ease-out both; }
+.conversation-focus-preview { animation: conversation-preview-in 220ms cubic-bezier(.22, 1, .36, 1) both; }
+.conversation-focus-panel {
+  --menu-enter-y: -6px;
+  transform-origin: top left;
+  animation: conversation-menu-in 220ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.conversation-focus-panel[data-placement="top"] { --menu-enter-y: 6px; transform-origin: bottom left; }
+.conversation-focus-panel [role="menuitem"] { transition: background-color 120ms ease, color 120ms ease; }
+@keyframes conversation-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes conversation-preview-in {
+  from { transform: scale(.985); box-shadow: 0 2px 8px #0001; }
+  to { transform: scale(1); box-shadow: 0 8px 28px #0003; }
+}
+@keyframes conversation-menu-in {
+  from { opacity: 0; transform: translateY(var(--menu-enter-y)) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conversation-focus-backdrop, .conversation-focus-preview, .conversation-focus-panel { animation: none; }
+  .conversation-focus-panel [role="menuitem"] { transition: none; }
+}
 .chat-app-shell { height: 100dvh; }
 .chat-main { min-height: 0; }
 .chat-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 10px; }
@@ -31,10 +72,27 @@
     padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     border-top: 1px solid var(--appearance-border, #ffffff20);
   }
-  .chat-navigation > button { width: 40px; height: 40px; flex-shrink: 0; margin-inline: 4px; }
+  .chat-navigation > .chat-nav-avatar {
+    order: 1; width: 64px; height: 64px; flex-shrink: 0; margin-inline: 4px;
+    transform: translateY(-12px);
+    border: 3px solid var(--appearance-accent, #8b5cf6);
+    background: var(--appearance-panel, #fff);
+    box-shadow: 0 0 0 4px var(--appearance-navigation, #18181b), 0 6px 16px #0003;
+  }
+  .chat-navigation > .chat-nav-avatar:focus-visible {
+    outline: 2px solid var(--appearance-focus, #a78bfa); outline-offset: 5px;
+  }
   .chat-navigation :is(.chat-nav-primary, .chat-nav-secondary) { display: contents; }
-  .chat-navigation .chat-nav-button { flex: 1; width: auto; min-width: 0; min-height: 48px; padding: 6px 2px; border-radius: 12px; }
-  .chat-nav-button > div:last-child { display: block; font-size: 10px; }
+  .chat-nav-primary > .chat-nav-button { order: 0; }
+  .chat-nav-secondary > .chat-nav-button { order: 2; }
+  /* Desktop space-y utilities still add child margins through display: contents. */
+  .chat-navigation .chat-nav-button {
+    flex: 1 1 0; width: auto; min-width: 0; height: 52px; margin-block: 0;
+    padding: 6px 2px; border-radius: 12px;
+    grid-template-rows: 22px 14px; row-gap: 4px; align-content: center;
+  }
+  .chat-nav-button > div:first-child { width: 22px; height: 22px; }
+  .chat-nav-button > div:last-child { display: block; margin-top: 0; font-size: 10px; line-height: 14px; white-space: nowrap; }
   .chat-sidebar-header { height: 72px; flex-shrink: 0; padding-inline: 16px; }
   .chat-message-pane { padding: 16px 12px; }
   .chat-header { padding: 8px 12px; }
