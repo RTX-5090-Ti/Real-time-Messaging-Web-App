@@ -63,6 +63,22 @@ function useHistoryHarness(activeChatId = cid) {
 }
 
 describe("chat page after login", () => {
+  it("restores last seen and switches immediately between live online and offline status", async () => {
+    const normal = mocks.get.getMockImplementation();
+    const lastSeenAt = new Date(Date.now() - 15 * 60000).toISOString();
+    mocks.get.mockImplementation(path => path === "/conversations"
+      ? Promise.resolve({ data: { conversations: [{ id: cid, type: "direct", members: [me, { ...friend, lastSeenAt }], unread: 0 }] } })
+      : normal(path));
+    render(<MemoryRouter><ChatPage /></MemoryRouter>);
+    expect(await screen.findByText("Hoạt động 15 phút trước")).toBeTruthy();
+    await waitFor(() => expect(mocks.listeners.get("presence:update")?.size).toBe(1));
+    await act(async () => mocks.dispatch("presence:update", { userId: friend.id, online: true }));
+    expect(await screen.findByText("Online")).toBeTruthy();
+    expect(screen.queryByText("Hoạt động 15 phút trước")).toBeNull();
+    act(() => mocks.dispatch("presence:update", { userId: friend.id, online: false, lastSeenAt: new Date().toISOString() }));
+    expect(screen.getByText("Hoạt động 1 phút trước")).toBeTruthy();
+    expect(screen.queryByText("Offline")).toBeNull();
+  });
   it("long-presses a conversation to open its menu without entering the chat", async () => {
     render(<MemoryRouter><ChatPage /></MemoryRouter>);
     const names = await screen.findAllByText("Bravo");

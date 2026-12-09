@@ -1,5 +1,6 @@
 // src/components/chat/ChatWindow/ChatWindow.jsx
 import { useMemo, useEffect, useState } from "react";
+import LastSeenStatus from "./LastSeenStatus.jsx";
 import Composer from "../Composer.jsx";
 import { useChatComposer } from "../useChatComposer.js";
 import ChatWindowHeader from "./ChatWindowHeader.jsx";
@@ -20,6 +21,7 @@ export default function ChatWindow({
   isInfoOpen,
   onToggleInfo,
   otherOnline = false,
+  otherLastSeenAt = null,
   typingText = null,
   seenBy = [],
   onTypingStart,
@@ -57,25 +59,14 @@ export default function ChatWindow({
     }
 
     // ✅ Direct chat: colored online/offline
+    if (!otherOnline) return <LastSeenStatus lastSeenAt={otherLastSeenAt} />;
     return (
-      <span className="inline-flex items-center gap-2">
-        <span
-          className={[
-            "inline-block w-2 h-2 rounded-full",
-            otherOnline ? "bg-emerald-500" : "bg-rose-500",
-          ].join(" ")}
-        />
-        <span
-          className={[
-            "text-sm font-medium",
-            otherOnline ? "text-emerald-600" : "text-rose-600",
-          ].join(" ")}
-        >
-          {otherOnline ? "Online" : "Offline"}
-        </span>
+      <span className="flex w-fit items-center gap-1.5 leading-4">
+        <span aria-hidden="true" className="block size-1.5 md:size-2 shrink-0 rounded-full bg-emerald-500" />
+        <span className="text-[11px] md:text-xs leading-4 font-medium text-emerald-600">Online</span>
       </span>
     );
-  }, [chat, otherOnline]);
+  }, [chat, otherOnline, otherLastSeenAt]);
 
   const {
     searchInput,

@@ -16,6 +16,7 @@ export function useChatSocket({
   onNotificationNew,
   reloadConversations,
 }) {
+  const [lastSeenByUserId, setLastSeenByUserId] = useState({});
   const [typingByConvo, setTypingByConvo] = useState({});
   const [lastReadByConvo, setLastReadByConvo] = useState({});
 
@@ -165,7 +166,12 @@ export function useChatSocket({
       });
     };
 
-    const onPresenceUpdate = ({ userId, online }) => {
+    const onPresenceUpdate = ({ userId, online, lastSeenAt }) => {
+      if (!userId) return;
+      if (lastSeenAt && Number.isFinite(Date.parse(lastSeenAt))) {
+        setLastSeenByUserId(previous => Date.parse(previous[String(userId)] || "") >= Date.parse(lastSeenAt)
+          ? previous : { ...previous, [String(userId)]: lastSeenAt });
+      }
       const uid = String(userId);
       setOnlineIds((prev) => {
         const set = new Set((prev || []).map(String));
@@ -393,5 +399,5 @@ export function useChatSocket({
     };
   }, [meId, setChats, setMessagesByChatId, setOnlineIds, activeChatIdRef, setFriends, setMe]);
 
-  return { typingByConvo, lastReadByConvo };
+  return { typingByConvo, lastReadByConvo, lastSeenByUserId };
 }

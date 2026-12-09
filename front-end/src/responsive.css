@@ -64,6 +64,15 @@
 .image-lightbox img { max-height: calc(100dvh - 96px); max-width: 100%; }
 
 @media (max-width: 767px) {
+  /* Mobile shows the list and conversation separately, so a retained desktop
+     selection (or sticky touch hover) should not highlight a row in the list. */
+  .chat-app-shell .chat-sidebar .chat-conversation-row.chat-conversation-selected,
+  .chat-app-shell .chat-sidebar .chat-conversation-row:hover {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .chat-mobile-conversation:not(.hidden) { animation: mobile-conversation-in 260ms cubic-bezier(.22, 1, .36, 1); }
+  .chat-mobile-list:not(.hidden) { animation: mobile-conversations-back 220ms cubic-bezier(.22, 1, .36, 1); }
   .chat-app-shell { position: fixed; inset: var(--app-viewport-top, 0px) 0 auto; height: var(--app-viewport-height, 100dvh); padding: env(safe-area-inset-top) 0 0; }
   .chat-workspace { border-radius: 0; }
   .chat-sidebar { flex-direction: column-reverse; border-right: 0; }
@@ -122,8 +131,12 @@
   .notifications-popover > div { max-height: calc(100dvh - 180px); overflow-y: auto; }
   .responsive-dialog { max-width: calc(100vw - 24px); max-height: calc(var(--app-viewport-height, 100dvh) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: 20px; }
   .fixed:has(> .responsive-dialog), .fixed:has(> div > .responsive-dialog), .chat-info-overlay { top: var(--app-viewport-top, 0px); bottom: auto; height: var(--app-viewport-height, 100dvh); }
-  .profile-details { grid-template-columns: minmax(0, 1fr); gap: 6px; overflow-wrap: anywhere; }
-  .profile-details > :nth-child(even) { margin-bottom: 12px; }
+  .profile-details.grid, .settings-profile .profile-details.grid {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline; gap: 12px; overflow-wrap: anywhere;
+  }
+  .profile-details > :nth-child(odd) { white-space: nowrap; }
+  .profile-details > :nth-child(even) { min-width: 0; }
   .chat-info-drawer { width: 100%; max-width: 420px; }
   .settings-overlay { padding: 0; top: var(--app-viewport-top, 0px); bottom: auto; height: var(--app-viewport-height, 100dvh); }
   .settings-dialog { height: 100%; max-width: none; border: 0; border-radius: 0; padding-top: env(safe-area-inset-top); }
@@ -164,6 +177,19 @@
   .auth-card { border-radius: 24px; min-height: 540px; }
   .auth-card form { padding-inline: 24px; }
   :is(.chat-app-shell, .settings-dialog, .responsive-dialog, .auth-page) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]), textarea, select) { font-size: 16px; }
+}
+
+/* No fill-mode: fixed-position popups must regain the viewport as their containing block. */
+@keyframes mobile-conversation-in {
+  from { transform: translateX(36px); }
+  to { transform: none; }
+}
+@keyframes mobile-conversations-back {
+  from { transform: translateX(-24px); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-mobile-conversation:not(.hidden), .chat-mobile-list:not(.hidden) { animation: none; }
 }
 
 /* Short landscape screens must retain access to every control. */

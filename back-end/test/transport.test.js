@@ -33,7 +33,7 @@ test("HTTP and Socket.IO integration", { skip: process.env.CHAT_TEST_DB !== "1",
   const io = new Server(server);
   process.env.JWT_SECRET = randomUUID(); // Test process only; never use real session credentials.
   setIO(io);
-  initSocket(io);
+  initSocket(io, { presenceGraceMs: 50 });
   try {
     await mongoose.connect(process.env.MONGO_URI, { dbName, autoIndex: false, serverSelectionTimeoutMS: 10000 });
     await Promise.all(Object.values(mongoose.models).map(model => model.createIndexes()));
@@ -208,7 +208,17 @@ test("HTTP and Socket.IO integration", { skip: process.env.CHAT_TEST_DB !== "1",
       offset = a1.testLog.length;
       b2.disconnect();
       await eventAfter(a1, offset, "typing:update", p => p.userId === b.id && !p.typing);
-      await eventAfter(a1, offset, "presence:update", p => p.userId === b.id && !p.online);
+      const offline = await eventAfter(a1, offset, "presence:update", p => p.userId === b.id && !p.online);
+      assert.ok(Number.isFinite(Date.parse(offline.lastSeenAt)));
+      // REST reload must retain the timestamp, not just the live socket event.
+      let restored;
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const response = await request("GET", "/conversations", a.cookie);
+        restored = response.data.conversations.find(g => g.id === cid)?.members.find(m => m.id === b.id)?.lastSeenAt;
+        if (restored === offline.lastSeenAt) break;
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      assert.equal(restored, offline.lastSeenAt);
       b1 = await connect(b.cookie);
     });
 

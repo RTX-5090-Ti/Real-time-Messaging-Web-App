@@ -6,32 +6,17 @@ import { registerMessageHandlers } from "./message.handlers.js";
 import { fail } from "../validations/chatPayload.js";
 import { limitTyping, limitSocket } from "../middlewares/rateLimit.js";
 
-// userId -> Set(socketId)
-const onlineUsers = new Map();
+import User from "../models/User.js";
+import { createPresenceTracker } from "./presence.js";
 
-function addOnline(userId, socketId) {
-  const key = userId.toString();
-  if (!onlineUsers.has(key)) onlineUsers.set(key, new Set());
-  onlineUsers.get(key).add(socketId);
-}
-
-function removeOnline(userId, socketId) {
-  const key = userId.toString();
-  const set = onlineUsers.get(key);
-  if (!set) return false;
-  set.delete(socketId);
-  if (set.size === 0) {
-    onlineUsers.delete(key);
-    return true; // chuyển thành offline
-  }
-  return false;
-}
-
-function getOnlineUserIds() {
-  return Array.from(onlineUsers.keys());
-}
-
-export function initSocket(io) {
+export function initSocket(io, { presenceGraceMs = 60000 } = {}) {
+  const presence = createPresenceTracker({
+    graceMs: presenceGraceMs,
+    emit: payload => io.emit("presence:update", payload),
+    persist: (id, at) => User.updateOne({ _id: id }, { $max: { lastSeenAt: at } }, { timestamps: false }),
+  });
+  io.presenceTracker = presence;
+  io.httpServer?.once("close", () => presence.dispose());
   io.use(authSocket);
   const typing = createTypingTracker(io);
   io.typingTracker = typing;
@@ -82,27 +67,27 @@ export function initSocket(io) {
     console.log("🟢 Socket connected:", socket.user.name);
 
     // Trạng thái: dánh dấu là online
-    addOnline(userId, socket.id);
+    presence.connect(userId, socket.id);
+    const onHeartbeat = packet => { if (packet.type === "pong") presence.touch(userId); };
+    socket.conn.on("packet", onHeartbeat);
     // Gửi trạng thái đến socket này
-    socket.emit("presence:state", { onlineUserIds: getOnlineUserIds() });
+    socket.emit("presence:state", { onlineUserIds: presence.onlineIds() });
     // Thông báo người này đanh online
-    socket.broadcast.emit("presence:update", { userId, online: true });
+
 
     on("presence:sync", () => {
-      socket.emit("presence:state", { onlineUserIds: getOnlineUserIds() });
+      socket.emit("presence:state", { onlineUserIds: presence.onlineIds() });
     });
 
     // join vào 1 conversation
     registerConversationHandlers(io, socket, on, typing);
     registerMessageHandlers(socket, on, typing);
 
-    socket.on("disconnect", () => {
+    socket.on("disconnect", reason => {
       clearTimeout(expiryTimer);
       typing.disconnect(socket);
-      const becameOffline = removeOnline(userId, socket.id);
-      if (becameOffline) {
-        io.emit("presence:update", { userId, online: false });
-      }
+      socket.conn.off("packet", onHeartbeat);
+      presence.disconnect(userId, socket.id, reason);
       console.log("🔴 Socket disconnected:", socket.user.name);
     });
   });

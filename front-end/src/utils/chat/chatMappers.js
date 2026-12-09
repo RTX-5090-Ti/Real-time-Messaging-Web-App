@@ -74,6 +74,7 @@ export function mapConversationsToChats({
       members: members.length || 2,
       online,
       otherUserId,
+      lastSeenAt: !isGroup ? other?.lastSeenAt || null : null,
       _raw: c,
     };
   });
@@ -94,6 +95,7 @@ export function mapUsersToFriends({
       avatar: u.avatarUrl || avatarFromName(u.name),
       email: u.email,
       role: u.role,
+      lastSeenAt: u.lastSeenAt || null,
       status: onlineIdsSet.has(String(u.id)) ? "online" : "offline",
     }));
 }

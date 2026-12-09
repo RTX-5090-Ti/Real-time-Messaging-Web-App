@@ -133,7 +133,7 @@ export async function createGroup(req, res) {
     })),
   });
 
-  await convo.populate("members", "_id name email role avatar");
+  await convo.populate("members", "_id name email role avatar lastSeenAt");
 
   //  notify all members: new conversation created
   const io = getIO();
@@ -158,6 +158,7 @@ export async function createGroup(req, res) {
         email: m.email,
         role: m.role,
         avatarUrl: m.avatar?.url || null,
+        lastSeenAt: m.lastSeenAt || null,
       })),
       createdBy: convo.createdBy ? String(convo.createdBy) : null,
       createdAt: convo.createdAt,

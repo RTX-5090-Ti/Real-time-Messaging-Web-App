@@ -40,7 +40,9 @@ export default function ChatWindowHeader({
             aria-label="Back to conversations"
             title="Back"
           >
-            ←
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m15 4-8 8 8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         ) : null}
 

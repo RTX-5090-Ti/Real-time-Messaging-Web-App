@@ -13,6 +13,7 @@ const safeUser = (u) => {
     email: u.email,
     role: u.role,
     avatarUrl: u.avatar?.url || null,
+    lastSeenAt: u.lastSeenAt || null,
   };
 };
 
@@ -28,7 +29,7 @@ export async function listFriends(req, res) {
   const meId = req.user.id;
 
   const me = await User.findById(meId)
-    .populate("friends", "_id name email role avatar")
+    .populate("friends", "_id name email role avatar lastSeenAt")
     .select("_id friends");
 
   const friends = (me?.friends ?? []).map(safeUser);

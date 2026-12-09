@@ -23,6 +23,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
     },
     passwordHash: { type: String, required: true },
+    lastSeenAt: { type: Date, default: null },
     appearance: { type: appearanceSchema, default: defaultAppearance },
     role: { type: String, enum: ["user", "admin"], default: "user" },
     // Danh sách bạn đã accept

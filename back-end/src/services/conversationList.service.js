@@ -31,8 +31,8 @@ export async function listConversationSummaries(userId) {
     { $unset: ["lastMessages", "unreadCounts", "myParticipant"] },
   ]);
   const ids = [...new Set(rows.flatMap(c => [...c.members.map(String), c.lastMessage?.senderId && String(c.lastMessage.senderId)]).filter(Boolean))];
-  const users = await User.find({ _id: { $in: ids } }).select("name email role avatar").lean();
-  const byId = new Map(users.map(u => [String(u._id), { id: String(u._id), name: u.name, email: u.email, role: u.role, avatarUrl: u.avatar?.url || null }]));
+  const users = await User.find({ _id: { $in: ids } }).select("name email role avatar lastSeenAt").lean();
+  const byId = new Map(users.map(u => [String(u._id), { id: String(u._id), name: u.name, email: u.email, role: u.role, lastSeenAt: u.lastSeenAt || null, avatarUrl: u.avatar?.url || null }]));
   return rows.map(c => ({ id: String(c._id), type: c.type, name: c.name, avatarUrl: c.avatar?.url || null,
     members: c.members.map(m => byId.get(String(m))).filter(Boolean), adminIds: (c.admins ?? []).map(String),
     createdBy: c.createdBy ? String(c.createdBy) : null, createdAt: c.createdAt, updatedAt: c.updatedAt,

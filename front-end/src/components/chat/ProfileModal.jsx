@@ -298,21 +298,21 @@ export default function ProfileModal({ open, onClose, me, setMe, embedded = fals
                   </div>
 
                   <div className="profile-details grid grid-cols-[140px_1fr] gap-y-3 text-sm">
-                    <div className="text-zinc-500">Sex</div>
+                    <div className="text-zinc-500">Sex:</div>
                     <div>
                       {genderLabel || (
                         <span className="text-zinc-400">Not yet updated</span>
                       )}
                     </div>
 
-                    <div className="text-zinc-500">Date of birth</div>
+                    <div className="text-zinc-500">Date of birth:</div>
                     <div>
                       {dobLabel || (
                         <span className="text-zinc-400">Not yet updated</span>
                       )}
                     </div>
 
-                    <div className="text-zinc-500">Email</div>
+                    <div className="text-zinc-500">Email:</div>
                     <div className="break-all">{me?.email || "-"}</div>
                   </div>
                 </div>

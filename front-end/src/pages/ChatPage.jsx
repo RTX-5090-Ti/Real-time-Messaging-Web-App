@@ -177,7 +177,7 @@ export default function ChatPage() {
   const noti = useNotifications({ me, onlineSet, setFriends });
 
   // socket listeners (messages/presence/typing/read + notification callback)
-  const { typingByConvo, lastReadByConvo } = useChatSocket({
+  const { typingByConvo, lastReadByConvo, lastSeenByUserId } = useChatSocket({
     meId: me?.id ? String(me.id) : null,
     chats,
     setChats,
@@ -1109,7 +1109,7 @@ export default function ChatPage() {
         <div
           className={[
             mobileView === "list" ? "block" : "hidden",
-            "md:block w-full md:w-auto h-full",
+            "chat-mobile-list md:block w-full md:w-auto h-full",
           ].join(" ")}
         >
           <Sidebar
@@ -1183,7 +1183,7 @@ export default function ChatPage() {
         <div
           className={[
             mobileView === "chat" ? "flex" : "hidden",
-            "flex-1 min-w-0 h-full min-h-0",
+            "chat-mobile-conversation flex-1 min-w-0 h-full min-h-0",
             "md:flex",
           ].join(" ")}
         >
@@ -1194,6 +1194,8 @@ export default function ChatPage() {
             onSendMessage={onSendMessage}
             onProfile={onProfile}
             otherOnline={activeOtherOnline}
+            otherLastSeenAt={Math.max(Date.parse(activeChat?.lastSeenAt || "") || 0,
+              Date.parse(lastSeenByUserId[activeChat?.otherUserId] || "") || 0) || null}
             typingText={typingText}
             seenBy={seenBy}
             onTypingStart={(conversationId) => {
