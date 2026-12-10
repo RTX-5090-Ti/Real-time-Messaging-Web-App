@@ -1,0 +1,190 @@
+import { randomUUID } from 'node:crypto';
+import { test, expect, enter, settings, apply, closeSettings, colors, noHorizontalOverflow, hold } from './support/fixtures.js';
+
+test('authentication: UI login, reload, refresh cookie and logout', async ({ page, context, actors, isMobile }) => {
+  await context.clearCookies();
+  await page.goto('/');
+  const form = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Sign In', exact: true }) });
+  await form.getByPlaceholder('Email', { exact: true }).fill(actors.c.email);
+  await form.getByPlaceholder('Password', { exact: true }).fill(actors.c.password);
+  await form.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await expect(page.locator('.chat-app-shell')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.chat-app-shell')).toBeVisible();
+  const cookies = await context.cookies();
+  const access = cookies.find(cookie => cookie.httpOnly && cookie.path === '/');
+  expect(access).toBeTruthy();
+  expect(cookies.some(cookie => cookie.httpOnly && cookie.path === '/auth')).toBeTruthy();
+  await context.clearCookies({ name: access.name });
+  await page.reload();
+  await expect(page.locator('.chat-app-shell')).toBeVisible();
+  const back = page.getByRole('button', { name: 'Back to conversations' });
+  if (isMobile && await back.isVisible()) await back.click();
+  await page.getByRole('button', { name: 'Logout', exact: true }).click();
+  await expect(form.getByPlaceholder('Email', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(form.getByPlaceholder('Email', { exact: true })).toBeVisible();
+});
+
+test('realtime: independent A/B sessions send and receive via Socket.IO', async ({ page, browser, actors }, info) => {
+  const peerContext = await browser.newContext({ ...info.project.use, storageState: actors.b.state });
+  const peer = await peerContext.newPage();
+  const frames = [];
+  peer.on('websocket', socket => socket.on('framereceived', event => frames.push(String(event.payload))));
+  peer.on('response', async response => {
+    // Socket.IO may still be using Engine.IO polling before upgrading to WebSocket.
+    if (new URL(response.url()).pathname.startsWith('/socket.io/')) {
+      try { frames.push(await response.text()); } catch { /* Context can close with a poll in flight. */ }
+    }
+  });
+  try {
+    await enter(page, actors.b); await enter(peer, actors.a);
+    const text = `E2E live ${randomUUID()}`;
+    await page.getByPlaceholder('Write a message...').fill(text);
+    await page.getByTitle('Send', { exact: true }).click();
+    await expect(peer.locator('.chat-message-pane').getByText(text, { exact: true })).toHaveCount(1);
+    await expect.poll(() => frames.some(frame => frame.includes('message:new') && frame.includes(text))).toBe(true);
+    await peer.getByPlaceholder('Write a message...').fill(`Reply ${text}`);
+    await peer.getByTitle('Send', { exact: true }).click();
+    await expect(page.locator('.chat-message-pane').getByText(`Reply ${text}`, { exact: true })).toBeVisible();
+  } catch (error) {
+    await info.attach('receiver-failure', { body: await peer.screenshot(), contentType: 'image/png' });
+    throw error;
+  } finally { await peerContext.close(); }
+});
+
+test('presets: all palettes apply, change rendered colors and survive reload', async ({ page, actors }) => {
+  test.setTimeout(240000);
+  await enter(page, actors.b);
+  const palette = [['Ocean', 'rgb(3, 105, 161)'], ['Mint', null], ['Rose', 'rgb(190, 18, 60)'], ['Sunset', null], ['Slate', null], ['Violet', null]];
+  let previous;
+  for (const [name, expected] of palette) {
+    await test.step(name, async () => {
+      await settings(page);
+      await page.getByRole('button', { name: new RegExp(`^Chọn ${name}(,|$)`) }).click();
+      await apply(page);
+      await closeSettings(page, actors.b);
+      const before = await colors(page);
+      if (expected) expect(before.outgoing).toBe(expected);
+      if (previous) expect(before.outgoing).not.toBe(previous);
+      expect(before.background).not.toBe('none');
+      previous = before.outgoing;
+      await enter(page, actors.b);
+      expect(await colors(page)).toEqual(before);
+      await noHorizontalOverflow(page);
+    });
+  }
+});
+
+test('custom: hue, opacity, light/dark mode, rendered colors and persistence', async ({ page, actors }) => {
+  test.setTimeout(150000);
+  await enter(page, actors.b);
+  let previous;
+  for (const mode of ['Dark Mode', 'Light Mode']) {
+    await settings(page);
+    await page.getByRole('tab', { name: 'Custom', exact: true }).click();
+    await page.getByRole('slider', { name: 'Color Style', exact: true }).fill('130');
+    await page.getByRole('slider', { name: 'Background Opacity', exact: true }).fill('65');
+    await page.getByRole('button', { name: mode, exact: true }).click();
+    await apply(page);
+    await closeSettings(page, actors.b);
+    await expect(page.locator('.chat-app-shell')).toHaveAttribute('data-appearance', 'custom');
+    const before = await colors(page);
+    expect(before.mode).toBe(mode === 'Dark Mode');
+    if (previous) expect(before.canvas).not.toBe(previous.canvas);
+    previous = before;
+    await enter(page, actors.b);
+    expect(await colors(page)).toEqual(before);
+    await settings(page); await page.getByRole('tab', { name: 'Custom', exact: true }).click();
+    await expect(page.getByRole('slider', { name: 'Color Style', exact: true })).toHaveValue('130');
+    await expect(page.getByRole('slider', { name: 'Background Opacity', exact: true })).toHaveValue('65');
+    await noHorizontalOverflow(page);
+    await closeSettings(page, actors.b);
+  }
+});
+
+const themes = [['Cosmic', 'cosmic', 'rgb(103, 64, 181)'], ['Winter', 'winter', 'rgb(39, 100, 140)'],
+    ['Cyberpunk', 'cyberpunk', 'rgb(165, 40, 127)'], ['Sakura', 'sakura', 'rgb(149, 65, 107)'],
+    ['Deep Ocean', 'deep-ocean', 'rgb(8, 100, 119)'], ['Rainy Night', 'rainy-night', 'rgb(145, 99, 38)']];
+for (const [name, id, color] of themes) {
+  test(`theme ${name}: selection, rendered background/color and persistence`, async ({ page, actors, isMobile }) => {
+    await enter(page, actors.b);
+      await settings(page); await page.getByRole('tab', { name: 'Themes', exact: true }).click();
+      const trigger = page.getByRole('button', { name: /^Choose theme:/ });
+      if (isMobile) await trigger.tap(); else await trigger.click();
+      const option = page.getByRole('button', { name, exact: true });
+      if (isMobile) await option.tap(); else await option.click();
+      await expect(page.getByRole('button', { name: `Choose theme: ${name}`, exact: true })).toBeVisible({ timeout: 5000 });
+      await page.getByRole('slider', { name: 'Glass Opacity', exact: true }).fill('65');
+      await page.getByRole('slider', { name: 'Backdrop Blur', exact: true }).fill('8');
+      await page.getByRole('slider', { name: 'Border Visibility', exact: true }).fill('40');
+      await apply(page); await closeSettings(page, actors.b);
+      await expect(page.locator('.chat-app-shell')).toHaveAttribute('data-appearance', id);
+      const before = await colors(page);
+      expect(before.outgoing).toBe(color);
+      expect(before.themeImage).toMatch(new RegExp(`${id}(?:-[a-zA-Z0-9_-]+)?\\.webp`));
+      // Ensure image bytes really load, rather than only asserting a CSS variable.
+      const loaded = await page.locator('.chat-app-shell').evaluate(async shell => {
+        const url = getComputedStyle(shell).getPropertyValue('--appearance-theme-image').match(/url\(["']?(.*?)["']?\)/)?.[1];
+        const image = new Image(); image.src = url || '';
+        try { await image.decode(); return image.naturalWidth > 0; } catch { return false; }
+      });
+      expect(loaded).toBe(true);
+      await enter(page, actors.b); expect(await colors(page)).toEqual(before);
+      await noHorizontalOverflow(page);
+  });
+}
+
+test('entry: opening a conversation lands on its latest messages', async ({ page, actors }) => {
+  await enter(page, actors.b, { positionAtLatest: false });
+  await expect.poll(() => page.locator('.chat-message-pane').evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop),
+    { timeout: 5000, message: 'Conversation should initially show the latest messages without manual scrolling' }).toBeLessThan(30);
+});
+
+test('layout: sidebar, scrolling, jump to latest, info and profile stacking', async ({ page, actors }) => {
+  await enter(page, actors.b); await noHorizontalOverflow(page);
+  const pane = page.locator('.chat-message-pane');
+  await pane.evaluate(element => { element.scrollTop = Math.max(50, element.scrollHeight - element.clientHeight - 1200); element.dispatchEvent(new Event('scroll')); });
+  await expect(page.getByRole('button', { name: 'Về tin nhắn mới nhất' })).toBeVisible();
+  await page.getByRole('button', { name: 'Về tin nhắn mới nhất' }).click();
+  await expect.poll(() => pane.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(30);
+  await page.getByTitle('Conversation info', { exact: true }).click();
+  await page.getByTitle('Open profile', { exact: true }).filter({ visible: true }).first().click();
+  const dialog = page.locator('.user-profile-dialog');
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => dialog.evaluate(element => {
+    const r = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(true);
+  await dialog.getByTitle('Close', { exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+});
+
+test('touch: long press reactions and own/received message menus', async ({ page, actors, isMobile, browserName }) => {
+  test.skip(!isMobile, 'Touch-specific; desktop hover is checked separately');
+  await enter(page, actors.b);
+  for (const [selector, mine] of [['.message-mine', true], ['.message-other', false]]) {
+    await hold(page, page.locator(`${selector} .message-touch-target`).last(), browserName);
+    const dialog = page.getByRole('dialog', { name: 'Tùy chọn tin nhắn' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Trả lời', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Ghim', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Chỉnh sửa', exact: true })).toHaveCount(mine ? 1 : 0);
+    await expect(dialog.getByRole('button', { name: 'Thu hồi', exact: true })).toHaveCount(mine ? 1 : 0);
+    await expect(dialog.getByRole('group', { name: 'Thả cảm xúc' }).getByRole('button')).toHaveCount(5);
+    await noHorizontalOverflow(page);
+    await dialog.getByRole('button', { name: '❤️', exact: true }).tap();
+    await expect(dialog).not.toBeVisible();
+  }
+});
+
+test('desktop: hover actions and dropdown remain accessible', async ({ page, actors, isMobile }) => {
+  test.skip(isMobile, 'Desktop hover only');
+  await enter(page, actors.b);
+  const row = page.locator('.message-mine').last();
+  await row.hover();
+  await expect(row.getByTitle('Reply', { exact: true })).toBeVisible();
+  await row.getByTitle('More Options', { exact: true }).click();
+  await expect(row.getByRole('button', { name: /Edit/ })).toBeVisible();
+  await expect(row.getByRole('button', { name: /Recall/ })).toBeVisible();
+});

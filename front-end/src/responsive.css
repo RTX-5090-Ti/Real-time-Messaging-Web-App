@@ -1,4 +1,17 @@
 /* Layout only: colors continue to come from the active appearance. */
+.user-profile-backdrop { animation: user-profile-fade-in 200ms ease-out; }
+.user-profile-dialog { animation: user-profile-enter 260ms cubic-bezier(.22, 1, .36, 1); }
+@keyframes user-profile-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes user-profile-enter {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .user-profile-backdrop, .user-profile-dialog { animation: none; }
+}
 .chat-conversation-row { touch-action: pan-y pinch-zoom; }
 @media (pointer: coarse) {
   .chat-conversation-row { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }

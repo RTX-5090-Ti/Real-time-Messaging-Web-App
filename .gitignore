@@ -30,6 +30,17 @@ coverage/
 **/coverage/
 
 # ========= Local / OS =========
+# Playwright outputs and private test credentials/session state.
+# Keep configs, test source, docs and package lockfiles in Git.
+**/test-results/
+**/playwright-report/
+**/blob-report/
+**/playwright/.cache/
+**/playwright/.auth/
+**/e2e-accounts*.json
+**/storage-state*.json
+**/storageState*.json
+
 *.local
 .DS_Store
 Thumbs.db

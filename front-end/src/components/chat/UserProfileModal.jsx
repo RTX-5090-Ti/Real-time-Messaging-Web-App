@@ -83,14 +83,14 @@ export default function UserProfileModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[140]">
+    <div className="fixed inset-0 z-[220]">
       <div
-        className="absolute inset-0 bg-black/40"
+        className="user-profile-backdrop absolute inset-0 bg-black/40"
         onClick={() => !busy && onClose?.()}
       />
 
       <div className="absolute inset-0 grid p-4 place-items-center">
-        <div className="responsive-dialog chat-appearance-panel w-full max-w-[520px] rounded-2xl overflow-hidden bg-white text-zinc-900 shadow-2xl ring-1 ring-zinc-200">
+        <div className="user-profile-dialog responsive-dialog chat-appearance-panel w-full max-w-[520px] rounded-2xl overflow-hidden bg-white text-zinc-900 shadow-2xl ring-1 ring-zinc-200">
           <div className="flex items-center justify-between px-4 py-3 border-b bg-white/95 border-zinc-200">
             <div className="font-semibold">Account information</div>
 
