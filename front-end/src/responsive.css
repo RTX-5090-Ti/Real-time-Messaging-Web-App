@@ -116,11 +116,8 @@
   .composer-emoji-picker { position: fixed; left: 12px; right: 12px; top: calc(var(--app-viewport-top, 0px) + var(--app-viewport-height, 100dvh) - 80px - min(420px, 50dvh, calc(var(--app-viewport-height, 100dvh) - 100px))); bottom: auto; width: auto; }
   .message-item > img { width: 28px; height: 28px; margin-right: 8px; }
   .message-row { flex-wrap: wrap; gap: 6px; }
-  .message-row .message-bubble-wrap { max-width: calc(100% - 50px); order: 0; }
+  .message-row .message-bubble-wrap { max-width: 90%; order: 0; }
   .message-row .message-actions { display: none; order: 2; flex-basis: 100%; opacity: 1; pointer-events: auto; gap: 6px; }
-  .message-row.message-actions-expanded .message-actions { display: flex; }
-  .message-actions-toggle { display: block; order: 1; min-width: 44px; min-height: 36px; border-radius: 12px; color: var(--appearance-muted, #71717a); cursor: pointer; }
-  .message-actions-toggle[aria-expanded="true"] { background: var(--appearance-soft, #ede9fe); color: var(--appearance-accent-text, #6d28d9); }
   .message-mine .message-actions { justify-content: flex-end; }
   .message-actions button { min-width: 36px; min-height: 36px; }
   .message-mine .message-more-menu { left: auto; right: 0; }

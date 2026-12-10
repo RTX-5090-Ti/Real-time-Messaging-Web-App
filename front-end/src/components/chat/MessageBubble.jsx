@@ -1,5 +1,7 @@
 // src/components/chat/MessageBubble.jsx
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useLongPress } from "../../hooks/useLongPress.js";
+import MessageFocusMenu from "./MessageFocusMenu.jsx";
 import { HighlightedText } from "./HighlightedText";
 import { MessageActionBar } from "./MessageActionBar";
 import { MessageReplyPreview } from "./MessageReplyPreview";
@@ -28,7 +30,17 @@ export function MessageBubble({
   const [mobileActions, setMobileActions] = useState(false);
   const [openReact, setOpenReact] = useState(false);
   const [openMore, setOpenMore] = useState(false);
-
+  const bubbleRef = useRef(null);
+  const canOpen = !msg.isRecalled && !msg.pending && msg.kind !== "system";
+  const openMobileMenu = () => {
+    if (!canOpen) return;
+    setMobileActions(true);
+    setOpenReact(false);
+    setOpenMore(false);
+  };
+  const { consumeClick, ...longPress } = useLongPress(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) openMobileMenu();
+  });
   const reactions = Array.isArray(msg.reactions) ? msg.reactions : [];
   const reactionCounts = reactions.reduce((acc, r) => {
     const e = r?.emoji;
@@ -60,7 +72,6 @@ export function MessageBubble({
 
   const rowClass = [
     "message-row flex items-center gap-2 w-full max-w-full",
-    mobileActions ? "message-actions-expanded" : "",
     mine ? "justify-end" : "justify-start",
   ].join(" ");
 
@@ -134,7 +145,15 @@ export function MessageBubble({
                   {msg.name}
                 </div>
               ) : null}
-              <div className={bubbleClass} data-search-match={isSearchMatch || isSearchHit || undefined}>
+              <div ref={bubbleRef} {...longPress}
+                onClickCapture={consumeClick}
+                tabIndex={canOpen ? 0 : undefined}
+                onKeyDown={event => {
+                  if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+                    event.preventDefault(); openMobileMenu();
+                  }
+                }}
+                className={`message-touch-target ${bubbleClass}`} data-search-match={isSearchMatch || isSearchHit || undefined}>
                 {msg?.pinned ? (
                   <div
                     className={[
@@ -187,13 +206,6 @@ export function MessageBubble({
             </div>
 
             {/* not mine => action bar nằm bên PHẢI bubble */}
-            <button
-              type="button"
-              className="message-actions-toggle"
-              aria-label="Message actions"
-              aria-expanded={mobileActions}
-              onClick={() => { setMobileActions(value => !value); setOpenReact(false); setOpenMore(false); }}
-            >•••</button>
             {!mine ? (
               <MessageActionBar
                 mine={mine}
@@ -216,6 +228,9 @@ export function MessageBubble({
           <MessageReactionsLine mine={mine} reactionLine={reactionLine} />
         </div>
       </div>
+      {mobileActions && canOpen && <MessageFocusMenu anchorRef={bubbleRef} mine={mine} pinned={!!msg.pinned}
+        onClose={() => setMobileActions(false)} onReact={onReact} onReply={onReply}
+        onPin={onPin} onEdit={onEdit} onRecall={onRecall} />}
     </div>
   );
 }

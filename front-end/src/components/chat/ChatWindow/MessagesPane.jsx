@@ -32,6 +32,7 @@ export default function MessagesPane({
   setNewMsgCount,
   atBottomRef,
   isAtBottom,
+  showScrollToLatest,
   onPinMessage,
   onEditMessage,
   onRecallMessage,
@@ -43,6 +44,7 @@ export default function MessagesPane({
   };
 
   return (
+    <div className="relative flex flex-col flex-1 min-h-0 min-w-0">
     <div
       ref={listRef}
       onScroll={handleScroll}
@@ -121,7 +123,9 @@ export default function MessagesPane({
         </div>
       )}
 
+    </div>
       <NewMessagesToast
+        visible={!!chat && showScrollToLatest}
         newMsgCount={newMsgCount > 0 && !isAtBottom ? newMsgCount : 0}
         onClick={() => {
           scrollToBottom(true);

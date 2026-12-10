@@ -2,7 +2,6 @@ import { createRef } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { useVisualViewport } from "../src/hooks/useVisualViewport.js";
-import { MessageBubble } from "../src/components/chat/MessageBubble.jsx";
 import Composer from "../src/components/chat/Composer.jsx";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -25,21 +24,6 @@ it("tracks keyboard viewport changes, preserves pinch zoom and removes listeners
   viewport.scale = 1;
   viewport.dispatchEvent(new Event("scroll"));
   expect(style.getPropertyValue("--app-viewport-height")).toBe("");
-});
-
-it("opens message actions by tap and closes their menus when collapsed", () => {
-  const onReply = vi.fn();
-  render(<MessageBubble msg={{ id: "mobile-message", from: "me", text: "Hello" }} onReply={onReply} />);
-  const toggle = screen.getByRole("button", { name: "Message actions" });
-  fireEvent.click(toggle);
-  expect(toggle.getAttribute("aria-expanded")).toBe("true");
-  fireEvent.click(screen.getByTitle("Reply"));
-  expect(onReply).toHaveBeenCalledOnce();
-  fireEvent.click(screen.getByTitle("React"));
-  expect(screen.getByTitle("❤️")).toBeTruthy();
-  fireEvent.click(toggle);
-  expect(toggle.getAttribute("aria-expanded")).toBe("false");
-  expect(screen.queryByTitle("❤️")).toBeNull();
 });
 
 it("keeps Enter for new lines on touch devices and sends using the Send button", () => {

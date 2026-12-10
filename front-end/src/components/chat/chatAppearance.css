@@ -114,6 +114,8 @@
 [data-appearance] .chat-input-box { background-color: var(--appearance-input); border-color: var(--appearance-border); }
 [data-appearance] .chat-input-box:focus-within { border-color: var(--appearance-focus); box-shadow: 0 0 0 2px var(--appearance-focus-shadow); }
 [data-appearance] .chat-header button { color: var(--appearance-accent-text); }
+[data-appearance] .chat-scroll-latest { background-color: var(--appearance-panel); border-color: var(--appearance-border); color: var(--appearance-accent-text); }
+[data-appearance] .chat-scroll-latest > span { background-color: var(--appearance-accent-text); color: var(--appearance-panel); }
 [data-appearance] .chat-pinned-link,
 [data-appearance] .chat-emoji-button:not(:disabled) { color: var(--appearance-accent-text); }
 [data-appearance] .chat-emoji-button:not(:disabled):hover { background-color: var(--appearance-soft); }

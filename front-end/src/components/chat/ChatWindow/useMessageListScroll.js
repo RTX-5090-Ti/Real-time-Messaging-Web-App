@@ -14,6 +14,7 @@ export function useMessageListScroll({
 
   const atBottomRef = useRef(true);
   const [isAtBottom, setIsAtBottom] = useState(true);
+  const [showScrollToLatest, setShowScrollToLatest] = useState(false);
 
   const lastLenRef = useRef(0);
   const firstIdRef = useRef(null);
@@ -33,7 +34,7 @@ export function useMessageListScroll({
     if (!el) return;
     el.scrollTo({
       top: el.scrollHeight,
-      behavior: smooth ? "smooth" : "auto",
+      behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto",
     });
   };
 
@@ -55,6 +56,8 @@ export function useMessageListScroll({
       const atBottom = isAtBottomfn();
       atBottomRef.current = atBottom;
       setIsAtBottom(atBottom);
+      const current = listRef.current;
+      setShowScrollToLatest(!!current && current.scrollHeight - current.scrollTop - current.clientHeight >= 1000);
       if (atBottom) setNewMsgCount(0);
     });
   };
@@ -100,6 +103,7 @@ export function useMessageListScroll({
       scrollToBottom(false);
       atBottomRef.current = true;
       setIsAtBottom(true);
+      setShowScrollToLatest(false);
       setNewMsgCount(0);
       lastLenRef.current = messages.length;
     });
@@ -124,6 +128,7 @@ export function useMessageListScroll({
     setNewMsgCount,
     atBottomRef,
     isAtBottom,
+    showScrollToLatest,
     handleScroll,
     scrollToBottom,
   };

@@ -90,6 +90,7 @@ export default function ChatWindow({
     setNewMsgCount,
     atBottomRef,
     isAtBottom,
+    showScrollToLatest,
     handleScroll,
     scrollToBottom,
   } = useMessageListScroll({
@@ -316,6 +317,7 @@ export default function ChatWindow({
         setNewMsgCount={setNewMsgCount}
         atBottomRef={atBottomRef}
         isAtBottom={isAtBottom}
+        showScrollToLatest={showScrollToLatest}
         onPinMessage={onPinMessage}
         onEditMessage={onEditMessage}
         onRecallMessage={onRecallMessage}

@@ -1,0 +1,30 @@
+.message-focus-overlay { position: fixed; inset: 0; z-index: 180; }
+.message-focus-backdrop { position: absolute; inset: 0; background: #11182766; backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); touch-action: none; animation: message-focus-fade 180ms ease-out both; }
+.message-focus-content { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; animation: message-focus-enter 220ms cubic-bezier(.22,1,.36,1) both; }
+.message-focus-content.is-mine { align-items: flex-end; }
+.message-focus-reactions, .message-focus-actions { flex-shrink: 0; background: var(--appearance-panel, #fff); color: var(--appearance-text, #18181b); border: 1px solid var(--appearance-border, #e4e4e7); box-shadow: 0 8px 24px #0002; }
+.dark .message-focus-reactions, .dark .message-focus-actions { background: var(--appearance-panel, #27272a); color: var(--appearance-text, #f4f4f5); border-color: var(--appearance-border, #3f3f46); }
+.message-focus-reactions { display: flex; justify-content: space-evenly; width: 100%; padding: 4px; border-radius: 999px; }
+.message-focus-reactions button { display: grid; place-items: center; width: 48px; height: 48px; font-size: 29px; border-radius: 50%; cursor: pointer; transition: transform 150ms ease, background 150ms ease; }
+.message-focus-reactions button:active { transform: scale(1.2) translateY(-3px); }
+.message-focus-preview { flex-shrink: 0; max-width: 100%; overflow: auto; overscroll-behavior: contain; border-radius: 16px; }
+.message-focus-preview > * { max-width: 100%; }
+.message-focus-actions { width: min(260px, 100%); overflow: hidden; border-radius: 18px; }
+.message-focus-actions button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; gap: 20px; padding: 12px 16px; cursor: pointer; font-size: 15px; text-align: left; }
+.message-focus-actions button + button { border-top: 1px solid var(--appearance-border, #e4e4e7); }
+.message-focus-actions button:active, .message-focus-reactions button:active { background: var(--appearance-soft, #ede9fe); }
+.message-focus-actions .is-destructive { color: #e5484d; }
+.message-focus-content button:focus-visible { outline: 2px solid var(--appearance-accent-text, #7c3aed); outline-offset: -3px; }
+.message-focus-overlay.is-closing { pointer-events: none; }
+.message-focus-overlay.is-closing .message-focus-backdrop { animation: message-focus-fade 160ms ease-in reverse both; }
+.message-focus-overlay.is-closing .message-focus-content { animation: message-focus-enter 160ms ease-in reverse both; }
+@keyframes message-focus-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes message-focus-enter { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 767px) {
+  .message-touch-target { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: pan-y pinch-zoom; }
+  .message-touch-target img, .message-touch-target a { -webkit-touch-callout: none; -webkit-user-drag: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .message-focus-backdrop, .message-focus-content, .message-focus-overlay.is-closing .message-focus-backdrop, .message-focus-overlay.is-closing .message-focus-content { animation: none; }
+  .message-focus-reactions button { transition: none; }
+}
