@@ -139,6 +139,19 @@ test('entry: opening a conversation lands on its latest messages', async ({ page
   await enter(page, actors.b, { positionAtLatest: false });
   await expect.poll(() => page.locator('.chat-message-pane').evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop),
     { timeout: 5000, message: 'Conversation should initially show the latest messages without manual scrolling' }).toBeLessThan(30);
+
+  const back = page.getByRole('button', { name: 'Back to conversations' });
+  if (await back.isVisible()) {
+    const pane = page.locator('.chat-message-pane');
+    await pane.evaluate(el => { el.scrollTop = Math.max(50, el.scrollHeight - el.clientHeight - 1200); });
+    await expect(page.getByRole('button', { name: 'Về tin nhắn mới nhất' })).toBeVisible();
+    await back.click();
+    await page.locator('.chat-conversation-row').filter({ hasText: actors.b.name }).click();
+    await expect(pane).toBeVisible();
+    await expect.poll(() => pane.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop),
+      { timeout: 5000, message: 'Reopening the same mobile conversation should show its latest messages' }).toBeLessThan(30);
+    await expect(page.getByRole('button', { name: 'Về tin nhắn mới nhất' })).not.toBeVisible();
+  }
 });
 
 test('layout: sidebar, scrolling, jump to latest, info and profile stacking', async ({ page, actors }) => {

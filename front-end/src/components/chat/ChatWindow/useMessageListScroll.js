@@ -40,7 +40,7 @@ export function useMessageListScroll({
 
   const handleScroll = () => {
     const el = listRef.current;
-    if (!el) return;
+    if (!el || el.clientHeight === 0) return;
 
     if (
       el.scrollTop <= 40 &&
@@ -61,6 +61,27 @@ export function useMessageListScroll({
       if (atBottom) setNewMsgCount(0);
     });
   };
+
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    let wasVisible = el.clientHeight > 0;
+    // Mobile keeps the selected chat mounted under display:none. Its history
+    // can load while hidden, so chatId/message effects alone cannot position it.
+    const observer = new ResizeObserver(() => {
+      const visible = el.clientHeight > 0;
+      if (visible && !wasVisible) {
+        el.scrollTo({ top: el.scrollHeight, behavior: "auto" });
+        atBottomRef.current = true;
+        setIsAtBottom(true);
+        setShowScrollToLatest(false);
+        setNewMsgCount(0);
+      }
+      wasVisible = visible;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (typingText) {
@@ -99,7 +120,7 @@ export function useMessageListScroll({
   }, [messages, typingText]);
 
   useEffect(() => {
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       scrollToBottom(false);
       atBottomRef.current = true;
       setIsAtBottom(true);
@@ -110,6 +131,8 @@ export function useMessageListScroll({
 
     firstIdRef.current = messages[0]?.id ?? null;
     lastIdRef.current = messages[messages.length - 1]?.id ?? null;
+    pendingPrependRef.current = null;
+    return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId]);
 
