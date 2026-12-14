@@ -90,6 +90,43 @@ export default function Composer({
   const emojiBtnRef = useRef(null);
   const emojiBoxRef = useRef(null);
   const inputRef = useRef(null);
+  const composerRef = useRef(null);
+
+  useEffect(() => {
+    const composer = composerRef.current;
+    if (!composer || !window.matchMedia) return;
+    const mobile = window.matchMedia("(max-width: 767px)");
+    let previous;
+    const start = event => {
+      previous = mobile.matches && event.touches.length === 1 &&
+        !event.target.closest(".composer-picker, .composer-emoji-picker")
+        ? event.touches[0] : null;
+    };
+    // iOS can pan the visual viewport behind the keyboard even if the page
+    // has no scroll range. Let a multiline draft consume its own swipes.
+    const move = event => {
+      if (!previous || event.touches.length !== 1 || !event.cancelable ||
+          window.visualViewport?.scale > 1) return;
+      const point = event.touches[0];
+      const dy = point.clientY - previous.clientY;
+      const dx = point.clientX - previous.clientX;
+      previous = point;
+      if (Math.abs(dy) <= Math.abs(dx)) return;
+      const input = inputRef.current;
+      if (input && event.target === input) {
+        if (input.selectionStart !== input.selectionEnd) return;
+        const remaining = input.scrollHeight - input.clientHeight - input.scrollTop;
+        if (dy > 0 ? input.scrollTop > 0 : remaining > 1) return;
+      }
+      event.preventDefault();
+    };
+    composer.addEventListener("touchstart", start, { passive: true });
+    composer.addEventListener("touchmove", move, { passive: false });
+    return () => {
+      composer.removeEventListener("touchstart", start);
+      composer.removeEventListener("touchmove", move);
+    };
+  }, []);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -147,7 +184,7 @@ export default function Composer({
   }, [emojiOpen]);
 
   return (
-    <div className="chat-composer shrink-0 p-3 bg-white border-t dark:bg-zinc-950 sm:p-4 border-zinc-200 dark:border-zinc-800">
+    <div ref={composerRef} className="chat-composer shrink-0 p-3 bg-white border-t dark:bg-zinc-950 sm:p-4 border-zinc-200 dark:border-zinc-800">
       <div className="composer-row flex items-end gap-3">
         {/* Attach */}
         <div ref={attachWrapRef} className="relative">

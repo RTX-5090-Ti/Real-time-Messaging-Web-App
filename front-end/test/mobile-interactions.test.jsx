@@ -26,6 +26,30 @@ it("tracks keyboard viewport changes, preserves pinch zoom and removes listeners
   expect(style.getPropertyValue("--app-viewport-height")).toBe("");
 });
 
+it("stops composer drags at the draft edges while preserving scrolling, selection and zoom", () => {
+  vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })));
+  render(<Composer chat={{ id: "chat" }} attachWrapRef={createRef()} fileInputRef={createRef()}
+    text="Draft" pending={[]} gifItems={[]} gifQuery="" />);
+  const input = screen.getByPlaceholderText("Write a message...");
+  const swipe = (target, dy) => {
+    fireEvent.touchStart(target, { touches: [{ clientX: 10, clientY: 100 }] });
+    return fireEvent.touchMove(target, { touches: [{ clientX: 10, clientY: 100 + dy }] });
+  };
+  expect(swipe(input, -30)).toBe(false);
+  expect(swipe(input.closest(".chat-composer"), 30)).toBe(false);
+  Object.defineProperties(input, { scrollHeight: { value: 260 }, clientHeight: { value: 120 } });
+  expect(swipe(input, -30)).toBe(true);
+  expect(swipe(input, 30)).toBe(false);
+  input.scrollTop = 140;
+  expect(swipe(input, -30)).toBe(false);
+  expect(swipe(input, 30)).toBe(true);
+  input.setSelectionRange(0, 3);
+  expect(swipe(input, -30)).toBe(true);
+  input.setSelectionRange(0, 0);
+  vi.stubGlobal("visualViewport", { scale: 2 });
+  expect(swipe(input, -30)).toBe(true);
+});
+
 it("keeps Enter for new lines on touch devices and sends using the Send button", () => {
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })));
   const handleSend = vi.fn();

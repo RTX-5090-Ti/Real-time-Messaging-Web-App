@@ -108,6 +108,9 @@
     position: relative; top: var(--app-viewport-top, 0px);
     height: var(--app-viewport-height, 100dvh);
   }
+  /* Keep vertical bounce local to the conversation, never the list view. */
+  html:has(.chat-app-shell[data-mobile-view="chat"]),
+  .chat-message-pane, .chat-input-box textarea { overscroll-behavior-y: none; }
   [data-mobile-view="list"] :is(.chat-mobile-list, .chat-sidebar) {
     height: auto; min-height: 100dvh;
   }
