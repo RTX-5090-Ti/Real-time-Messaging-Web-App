@@ -158,12 +158,30 @@ test('mobile edges: document scrolling, bottom navigation and list restoration',
   await scrollEnd(page.locator('.chat-friend-row').last());
   await nav.getByRole('button', { name: 'All chats' }).tap();
   await expect(row).toBeInViewport();
+  const backdrop = () => page.locator('.chat-app-shell').evaluate(shell => {
+    const bg = getComputedStyle(shell, '::before');
+    return { position: bg.position, image: bg.backgroundImage, height: bg.height };
+  });
+  const listBackground = await backdrop();
+  expect(listBackground.position).toBe('fixed');
   await row.tap();
-  await expect(page.locator('.chat-composer')).toBeInViewport();
+  const composer = page.locator('.chat-composer');
+  await expect(composer).toBeInViewport();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(backdrop).toEqual(listBackground);
+  // Simulate the smaller, offset visual viewport reported by an iOS keyboard.
+  const keyboard = await page.addStyleTag({ content:
+    ':root { --app-viewport-top: 36px !important; --app-viewport-height: 420px !important; }' });
+  await expect.poll(() => composer.evaluate(el => Math.round(el.getBoundingClientRect().bottom))).toBe(456);
+  await expect.poll(() => page.locator('.chat-header').evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(36);
+  expect(await backdrop()).toEqual(listBackground);
+  await keyboard.evaluate(el => el.remove());
+  await expect.poll(() => composer.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(2);
   await page.getByRole('button', { name: 'Back to conversations' }).tap();
   await expect(row).toBeInViewport();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  expect(await backdrop()).toEqual(listBackground);
+  await scrollEnd(row);
 });
 
 test('entry: opening a conversation lands on its latest messages', async ({ page, actors }) => {

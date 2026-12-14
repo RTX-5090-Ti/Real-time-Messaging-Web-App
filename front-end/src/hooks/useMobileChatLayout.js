@@ -8,10 +8,14 @@ export function useMobileChatLayout(view, tab, appearance, ready) {
     if (!ready || !window.matchMedia) return;
     const mobile = window.matchMedia("(max-width: 767px)");
     const remember = () => {
-      if (mobile.matches && view === "list") positions.current[tab] = window.scrollY;
+      if (mobile.matches && view === "list") positions.current[tab] = Math.max(0, window.scrollY);
     };
     const restore = () => {
-      if (mobile.matches) window.scrollTo(0, view === "list" ? positions.current[tab] || 0 : 0);
+      // Hiding the list already collapses the document to one screen. Avoid
+      // asking Safari to scroll to the top again during its toolbar transition.
+      if (!mobile.matches || view !== "list") return;
+      const target = positions.current[tab] || 0;
+      if (Math.abs(window.scrollY - target) > 1) window.scrollTo(0, target);
     };
     restore();
     mobile.addEventListener("change", restore);
