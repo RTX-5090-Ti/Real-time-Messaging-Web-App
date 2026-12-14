@@ -1,5 +1,6 @@
 import { mapMessage, mergeMessages } from "../utils/chat/messageState.js";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useMobileChatLayout } from "../hooks/useMobileChatLayout.js";
 import { UserAPI } from "../api/user.api.js";
 import { useNavigate } from "react-router-dom";
 
@@ -158,6 +159,7 @@ export default function ChatPage() {
     return appearance?.presetId || "violet";
   }, [me?.appearance]);
   const displayAppearance = previewPreset || appearancePreset;
+  const shellRef = useMobileChatLayout(mobileView, tab, displayAppearance, !!me && !bootstrapError && !bootstrapLoading);
   async function applyTheme(settings) {
     await saveAppearance({ type: "theme", themeId: settings.themeId, opacity: settings.opacity,
       backdropBlur: settings.backdropBlur, borderVisibility: settings.borderVisibility });
@@ -1102,7 +1104,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div {...appearanceBoundary(displayAppearance)} className={`chat-app-shell w-full h-[100svh] p-0 sm:p-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc] ${displayAppearance?.mode === "dark" ? "dark" : ""}`}>
+    <div ref={shellRef} data-mobile-view={mobileView} {...appearanceBoundary(displayAppearance)} className={`chat-app-shell w-full h-[100svh] p-0 sm:p-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc] ${displayAppearance?.mode === "dark" ? "dark" : ""}`}>
       {reportToastVersion > 0 && <FeatureToast key={reportToastVersion} />}
       <div className="chat-workspace h-full w-full sm:rounded-[28px] overflow-hidden sm:shadow-xl bg-white flex min-h-0">
         {/* Sidebar */}

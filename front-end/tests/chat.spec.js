@@ -135,6 +135,37 @@ for (const [name, id, color] of themes) {
   });
 }
 
+test('mobile edges: document scrolling, bottom navigation and list restoration', async ({ page, actors, isMobile }) => {
+  test.skip(!isMobile, 'Desktop uses separate panes');
+  await enter(page);
+  const row = page.locator('.chat-conversation-row').filter({ hasText: actors.b.name });
+  await expect(row).toBeVisible();
+  // Add height before the real last row without creating extra accounts.
+  await page.addStyleTag({ content: '.chat-sidebar-items::before { content: ""; display: block; height: 150vh; }' });
+  const nav = page.locator('.chat-navigation');
+  const scrollEnd = async last => {
+    await expect(last).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    await expect.poll(() => nav.evaluate(el => Math.abs(innerHeight - el.getBoundingClientRect().bottom))).toBeLessThan(2);
+    await expect.poll(() => last.evaluate(el => el.getBoundingClientRect().bottom <=
+      document.querySelector('.chat-navigation').getBoundingClientRect().top)).toBe(true);
+    await noHorizontalOverflow(page);
+  };
+  await scrollEnd(row);
+  await nav.getByRole('button', { name: 'Friends' }).tap();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await scrollEnd(page.locator('.chat-friend-row').last());
+  await nav.getByRole('button', { name: 'All chats' }).tap();
+  await expect(row).toBeInViewport();
+  await row.tap();
+  await expect(page.locator('.chat-composer')).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.getByRole('button', { name: 'Back to conversations' }).tap();
+  await expect(row).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+});
+
 test('entry: opening a conversation lands on its latest messages', async ({ page, actors }) => {
   await enter(page, actors.b, { positionAtLatest: false });
   await expect.poll(() => page.locator('.chat-message-pane').evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop),

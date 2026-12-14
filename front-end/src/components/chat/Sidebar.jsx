@@ -709,7 +709,7 @@ export default function Sidebar({
           )}
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto">
+        <div className="chat-sidebar-items flex-1 min-h-0 overflow-y-auto">
           {tab === "chats" ? (
             <div className="p-2 space-y-1">
               {filteredChats.length ? (
