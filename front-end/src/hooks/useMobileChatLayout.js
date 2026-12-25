@@ -42,6 +42,12 @@ export function useMobileChatLayout(view, tab, appearance, ready) {
     meta.media = "(max-width: 767px)";
     const sync = () => {
       const styles = getComputedStyle(element);
+      // Extend the same resolved image and overlay into the iOS page canvas.
+      if (navigator.standalone && element.dataset.appearanceKind === "theme") {
+        root.style.setProperty("--ios-wallpaper", styles.backgroundImage);
+      } else {
+        root.style.removeProperty("--ios-wallpaper");
+      }
       const token = name => styles.getPropertyValue("--appearance-" + name).trim();
       // Custom and Themes use rgb(... / alpha) or hsl(... / alpha).
       // Outside the workspace there is no image behind the glass.
@@ -64,6 +70,7 @@ export function useMobileChatLayout(view, tab, appearance, ready) {
       meta.remove();
       root.style.removeProperty("--mobile-page-color");
       root.style.removeProperty("--mobile-bottom-color");
+      root.style.removeProperty("--ios-wallpaper");
     };
   }, [ready, appearance, view]);
 

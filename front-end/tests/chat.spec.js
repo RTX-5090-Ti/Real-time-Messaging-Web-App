@@ -222,6 +222,56 @@ test('sidebar popups lock background scrolling until closed', async ({ page, isM
   }
 });
 
+test('iOS standalone: wallpaper follows theme switches across list, chat and keyboard', async ({ page, actors, browserName, isMobile }) => {
+  test.skip(!isMobile || browserName !== 'webkit', 'iPhone Home Screen layout');
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await enter(page);
+  await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute('content', 'black-translucent');
+  await page.addStyleTag({ content: 'html[data-standalone] { --pwa-top: 59px; --pwa-bottom: 34px; }' });
+  const shell = page.locator('.chat-app-shell');
+  const wallpaper = () => shell.evaluate(el => ({
+    canvas: getComputedStyle(document.documentElement).backgroundImage,
+    image: getComputedStyle(el, '::before').backgroundImage,
+    height: getComputedStyle(el, '::before').height,
+  }));
+  for (const [name, id] of [['Sakura', 'sakura'], ['Cosmic', 'cosmic']]) {
+    await settings(page);
+    await page.getByRole('tab', { name: 'Themes', exact: true }).tap();
+    await page.getByRole('button', { name: /^Choose theme:/ }).tap();
+    await page.getByRole('button', { name, exact: true }).tap();
+    await apply(page);
+    await page.getByRole('button', { name: 'Close settings' }).tap();
+    await expect(shell).toHaveAttribute('data-appearance', id);
+    const list = await wallpaper();
+    expect(list.image).toContain(id);
+    expect(list.canvas).toBe(list.image);
+    await expect(page.locator('.chat-sidebar-header')).toHaveCSS('background-image', 'none');
+    await page.locator('.chat-conversation-row').filter({ hasText: actors.b.name }).tap();
+    const header = page.locator('.chat-header');
+    await expect(header).toHaveCSS('background-image', 'none');
+    await expect(header).toHaveCSS('box-shadow', 'none');
+    await expect(header).toHaveCSS('padding-top', '67px');
+    expect(await wallpaper()).toEqual(list);
+    const draft = page.getByPlaceholder('Write a message...');
+    await draft.tap();
+    await page.evaluate(() => {
+      Object.defineProperty(visualViewport, 'height', { configurable: true, value: 420 });
+      visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await expect(page.locator('.chat-composer')).toHaveCSS('padding-bottom', '10px');
+    expect(await wallpaper()).toEqual(list);
+    await draft.blur();
+    await page.evaluate(() => {
+      delete visualViewport.height;
+      visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await expect(page.locator('.chat-composer')).toBeInViewport({ ratio: 0.99 });
+    await page.getByRole('button', { name: 'Back to conversations' }).tap();
+    await expect(page.locator('.chat-navigation')).toBeInViewport({ ratio: 0.99 });
+    expect(await wallpaper()).toEqual(list);
+  }
+});
+
 test('standalone: safe areas, independent list scroll and keyboard recovery', async ({ page, actors, isMobile, browserName }) => {
   test.skip(!isMobile, 'Mobile standalone layout');
   // Simulate the launch signal only. Playwright does not install iOS web apps.
