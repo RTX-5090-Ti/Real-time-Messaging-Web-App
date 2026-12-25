@@ -59,6 +59,21 @@ it("cancels a scrolling gesture and ignores the opening finger release", () => {
   fireEvent.pointerDown(backdrop); fireEvent.click(backdrop, { detail: 1 });
   act(() => vi.runOnlyPendingTimers()); expect(screen.queryByRole("dialog")).toBeNull();
 });
+it.each(["me", "other"])("dismisses on the empty side of a %s menu but not its preview", from => {
+  const { hold, handlers } = setup(from);
+  hold();
+  const panel = screen.getByRole("dialog").querySelector(".message-focus-content");
+  const tap = target => {
+    fireEvent.pointerDown(target);
+    fireEvent.click(target, { detail: 1 });
+    act(() => vi.runOnlyPendingTimers());
+  };
+  tap(panel.querySelector(".message-focus-preview"));
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  tap(panel);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
+});
 it("supports keyboard dismissal and keeps desktop click actions working", () => {
   const { hold, handlers } = setup(); hold();
   fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });

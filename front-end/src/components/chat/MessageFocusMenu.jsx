@@ -113,7 +113,12 @@ export default function MessageFocusMenu({ anchorRef, mine, pinned, onClose, onR
     onClickCapture={event => {
       if (closingRef.current || (!freshTouch.current && event.detail !== 0)) { event.preventDefault(); event.stopPropagation(); }
     }}
-    onClick={event => { event.stopPropagation(); if (!panelRef.current?.contains(event.target)) dismiss(); }}
+    onClick={event => {
+      event.stopPropagation();
+      const panel = panelRef.current;
+      // The panel itself also covers the empty space beside narrower children.
+      if (event.target === panel || !panel?.contains(event.target)) dismiss();
+    }}
     onContextMenu={event => event.preventDefault()}
     onKeyDown={event => {
       event.stopPropagation();
