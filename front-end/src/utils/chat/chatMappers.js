@@ -68,6 +68,8 @@ export function mapConversationsToChats({
       name,
       avatar,
       lastMessage: lastText || "Open to see messages",
+      latestMessageId: c.lastMessage?.id,
+      latestMessageAt: c.lastMessage?.createdAt,
       time: formatTimeOrDate(lastTs),
       unread: Number(c.unread ?? 0),
       pinned: false,

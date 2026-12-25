@@ -379,7 +379,8 @@ it("seen hook waits until the tab is visible and focused, then emits a message I
   mocks.socket.emit.mockImplementation((event, payload, callback) => {
     if (event === "conversation:read") callback(null, { ok: true });
   });
-  renderHook(() => useVisibleRead({ conversationId: cid, messages: [], listRef: { current: root } }));
+  const listRef = { current: root };
+  const { rerender } = renderHook(messages => useVisibleRead({ conversationId: cid, messages, listRef }), { initialProps: [] });
   await act(async () => vi.advanceTimersByTimeAsync(300));
   expect(mocks.socket.emit).not.toHaveBeenCalled();
   visibility.mockReturnValue("visible");
@@ -390,4 +391,16 @@ it("seen hook waits until the tab is visible and focused, then emits a message I
   act(() => window.dispatchEvent(new Event("focus")));
   await act(async () => vi.advanceTimersByTimeAsync(300));
   expect(mocks.socket.emit).toHaveBeenCalledWith("conversation:read", { conversationId: cid, messageId: row.dataset.msgId }, expect.any(Function));
+
+  // A new visible row should not wait for scroll events to settle.
+  const next = document.createElement("div");
+  next.dataset.msgId = "a".repeat(24);
+  next.getBoundingClientRect = () => ({ ...rect, height: 30, top: 30, bottom: 60 });
+  root.appendChild(next);
+  rerender([{ id: row.dataset.msgId }, { id: next.dataset.msgId }]);
+  act(() => root.dispatchEvent(new Event("scroll")));
+  await act(async () => vi.advanceTimersByTimeAsync(32));
+  expect(mocks.socket.emit).toHaveBeenLastCalledWith("conversation:read", { conversationId: cid, messageId: next.dataset.msgId }, expect.any(Function));
+  await act(async () => vi.advanceTimersByTimeAsync(300));
+  expect(mocks.socket.emit).toHaveBeenCalledTimes(2);
 });

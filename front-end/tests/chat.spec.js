@@ -44,6 +44,25 @@ test('realtime: independent A/B sessions send and receive via Socket.IO', async 
     await page.getByTitle('Send', { exact: true }).click();
     await expect(peer.locator('.chat-message-pane').getByText(text, { exact: true })).toHaveCount(1);
     await expect.poll(() => frames.some(frame => frame.includes('message:new') && frame.includes(text))).toBe(true);
+    await peer.bringToFront();
+    const pane = peer.locator('.chat-message-pane');
+    const receipt = body => page.locator('.chat-message-pane [data-msg-id]').filter({ hasText: body })
+      .getByAltText(actors.b.name, { exact: true });
+    await expect(pane.getByText(text, { exact: true })).toBeInViewport();
+    await expect(receipt(text)).toBeInViewport({ ratio: 0.95 });
+
+    await pane.evaluate(el => { el.scrollTop = el.scrollHeight - el.clientHeight - 1200; });
+    const latest = peer.getByRole('button', { name: 'Về tin nhắn mới nhất' });
+    await expect(latest).toBeVisible();
+    const later = `Later ${randomUUID()}`;
+    await page.getByPlaceholder('Write a message...').fill(later);
+    await page.getByTitle('Send', { exact: true }).click();
+    await peer.bringToFront();
+    await expect(pane.getByText(later, { exact: true })).toBeAttached();
+    await expect(pane.getByText(later, { exact: true })).not.toBeInViewport();
+    await expect(receipt(later)).toHaveCount(0);
+    await latest.click();
+    await expect(receipt(later)).toBeInViewport({ ratio: 0.95 });
     await peer.getByPlaceholder('Write a message...').fill(`Reply ${text}`);
     await peer.getByTitle('Send', { exact: true }).click();
     await expect(page.locator('.chat-message-pane').getByText(`Reply ${text}`, { exact: true })).toBeVisible();
@@ -51,6 +70,45 @@ test('realtime: independent A/B sessions send and receive via Socket.IO', async 
     await info.attach('receiver-failure', { body: await peer.screenshot(), contentType: 'image/png' });
     throw error;
   } finally { await peerContext.close(); }
+});
+
+test('mobile read: Back clears a visible message but keeps later messages unread', async ({ page, actors, isMobile, playwright }) => {
+  test.skip(!isMobile, 'Mobile Back navigation');
+  const peer = await playwright.request.newContext({ storageState: actors.b.state,
+    baseURL: process.env.E2E_API_URL, extraHTTPHeaders: { Origin: process.env.E2E_BASE_URL } });
+  const send = async text => {
+    const response = await peer.post('/messages', { data: {
+      conversationId: actors.conversationId, clientId: randomUUID(), text,
+    } });
+    expect(response.ok()).toBeTruthy();
+  };
+  const row = page.locator('.chat-conversation-row').filter({ hasText: actors.b.name });
+  const badge = row.locator('.chat-unread:visible');
+  const back = page.getByRole('button', { name: 'Back to conversations' });
+  try {
+    await enter(page, actors.b, { positionAtLatest: false });
+    const first = 'Seen ' + randomUUID();
+    await send(first);
+    await expect(page.locator('.chat-message-pane').getByText(first, { exact: true })).toBeInViewport();
+    await back.tap();
+    await expect(row).toBeVisible();
+    await expect(badge).toHaveCount(0);
+    await expect.poll(async () => {
+      const response = await page.request.get(process.env.E2E_API_URL + '/conversations');
+      const { conversations } = await response.json();
+      return conversations.find(c => c.id === actors.conversationId)?.unread;
+    }).toBe(0);
+    const hidden = 'Hidden ' + randomUUID();
+    await send(hidden);
+    await expect(badge).toHaveText('1');
+    await page.reload();
+    await expect(badge).toHaveText('1');
+    await row.tap();
+    await expect(page.locator('.chat-message-pane').getByText(hidden, { exact: true })).toBeInViewport();
+    await back.tap();
+    await expect(row).toBeVisible();
+    await expect(badge).toHaveCount(0);
+  } finally { await peer.dispose(); }
 });
 
 test('presets: all palettes apply, change rendered colors and survive reload', async ({ page, actors }) => {

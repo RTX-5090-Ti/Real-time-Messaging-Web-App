@@ -1230,7 +1230,11 @@ export default function ChatPage() {
             }}
             isInfoOpen={infoOpen}
             onToggleInfo={() => setInfoOpen((v) => !v)}
-            onBack={() => {
+            onBack={(visibleId) => {
+              if (visibleId) {
+                setChats(prev => prev.map(chat => chat.id === activeChatId && chat.unread &&
+                  chat.latestMessageId === visibleId ? { ...chat, unread: 0 } : chat));
+              }
               setMobileView("list");
               setInfoOpen(false);
               setIsSearchOpen(false);

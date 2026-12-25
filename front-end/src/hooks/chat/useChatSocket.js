@@ -143,6 +143,8 @@ export function useChatSocket({
           return {
             ...c,
             lastMessage: showPreview,
+            latestMessageId: uiMsg.id,
+            latestMessageAt: uiMsg.createdAt,
             time: uiMsg.time,
             unread: shouldIncUnread
               ? Number(c.unread || 0) + 1
@@ -286,7 +288,12 @@ export function useChatSocket({
       if (!conversationId || !userId || !at) return;
       const cid = String(conversationId);
       const uid = String(userId);
-      if (uid === String(meId) && !snapshot) reloadConversationsRef.current?.(String(meId)).catch(() => {});
+      if (uid === String(meId) && !snapshot) {
+        // A delayed receipt must not clear a newer incoming message.
+        setChats(prev => prev.map(chat => chat.id === cid && chat.unread &&
+          Date.parse(chat.latestMessageAt) <= Date.parse(at) ? { ...chat, unread: 0 } : chat));
+        reloadConversationsRef.current?.(String(meId)).catch(() => {});
+      }
 
       setLastReadByConvo((prev) => {
         const cur = prev[cid] || {};

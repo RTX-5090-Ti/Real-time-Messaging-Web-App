@@ -1,5 +1,5 @@
 // src/components/chat/ChatWindow/ChatWindow.jsx
-import { useMemo, useEffect, useState } from "react";
+import { useMemo, useEffect, useLayoutEffect, useState } from "react";
 import LastSeenStatus from "./LastSeenStatus.jsx";
 import Composer from "../Composer.jsx";
 import { useChatComposer } from "../useChatComposer.js";
@@ -7,6 +7,7 @@ import ChatWindowHeader from "./ChatWindowHeader.jsx";
 import MessagesPane from "./MessagesPane.jsx";
 import { useConversationSearch } from "./useConversationSearch.js";
 import { useMessageListScroll } from "./useMessageListScroll.js";
+import { useVisibleRead } from "../../../hooks/chat/useVisibleRead.js";
 
 export default function ChatWindow({
   chat,
@@ -102,11 +103,18 @@ export default function ChatWindow({
     onLoadMore,
   });
 
+  const flushVisibleRead = useVisibleRead({ conversationId: chat?.id, messages, listRef });
   const seenKey = useMemo(
     () => (seenBy || []).map((x) => x.id).join(","),
     [seenBy],
   );
   const showTypingBubble = !!chat && !!typingText;
+
+  // The receipt adds height without changing the number of messages.
+  useLayoutEffect(() => {
+    const pane = listRef.current;
+    if (seenKey && pane && atBottomRef.current) pane.scrollTop = pane.scrollHeight;
+  }, [seenKey, listRef, atBottomRef]);
 
   const composer = useChatComposer({
     chat,
@@ -214,7 +222,7 @@ export default function ChatWindow({
         matchIds={matchIds}
         matchPos={matchPos}
         setMatchPos={setMatchPos}
-        onBack={onBack}
+        onBack={onBack && (() => onBack(flushVisibleRead()))}
       />
 
       {chat && pinnedMessages.length > 0 && (
