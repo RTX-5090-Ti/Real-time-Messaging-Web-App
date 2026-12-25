@@ -268,12 +268,32 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   await expect.poll(() => composer.evaluate(el => Math.round(el.getBoundingClientRect().bottom))).toBe(456);
   await expect.poll(() => header.evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(36);
   await expect(draft).toBeFocused();
+  // iOS can leave the reported height one status bar short until the next scroll.
+  await draft.blur();
   await page.evaluate(() => {
-    delete window.visualViewport.height;
-    delete window.visualViewport.offsetTop;
+    Object.defineProperties(window.visualViewport, {
+      height: { configurable: true, value: window.innerHeight - 59 },
+      offsetTop: { configurable: true, value: 0 },
+    });
     window.visualViewport.dispatchEvent(new Event('resize'));
   });
   await expect(composer).toHaveCSS('padding-bottom', '34px');
+  await expect.poll(() => composer.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(1);
+  await expect.poll(() => header.evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(0);
+  // A second dismissal may finish without WebKit sending the last resize.
+  await draft.focus();
+  await page.evaluate(() => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: 420 });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await expect(composer).toHaveCSS('padding-bottom', '10px');
+  await draft.blur();
+  await page.evaluate(() => {
+    delete window.visualViewport.height;
+    delete window.visualViewport.offsetTop;
+  });
+  await expect(composer).toHaveCSS('padding-bottom', '34px');
+  await expect.poll(() => composer.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(1);
   await expect(draft).toHaveValue('Unsent draft');
   await page.getByRole('button', { name: 'Back to conversations' }).tap();
   await expect(row).toBeInViewport();
