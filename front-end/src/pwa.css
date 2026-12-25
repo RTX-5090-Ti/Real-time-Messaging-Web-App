@@ -22,6 +22,16 @@
     --nav-bottom: max(8px, var(--pwa-bottom));
   }
   [data-standalone] .chat-app-shell::before { position: absolute; }
+  /* With a separate iOS status bar, blend its solid color into the glass.
+     Leave the image untouched when WebKit already paints behind the clock. */
+  [data-ios-standalone] [data-appearance-kind="theme"] .chat-workspace {
+    outline: none;
+  }
+  [data-ios-standalone] [data-appearance-kind="theme"] :is(.chat-header, .chat-sidebar-header) {
+    background-image: linear-gradient(to bottom, var(--mobile-page-color), transparent);
+    background-size: 100% max(0px, calc(48px - 3 * var(--pwa-top)));
+    background-repeat: no-repeat;
+  }
   /* Apply the keyboard offset only once, at the shell. */
   [data-standalone] .chat-workspace,
   [data-standalone] .chat-mobile-conversation,

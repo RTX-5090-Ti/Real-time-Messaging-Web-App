@@ -6,6 +6,7 @@ export function useVisualViewport() {
     const viewport = window.visualViewport;
     const mode = window.matchMedia?.("(display-mode: standalone)");
     const root = document.documentElement;
+    root.toggleAttribute("data-ios-standalone", navigator.standalone === true);
     const style = root.style;
     let settleTimer;
     let followUntil = 0;
@@ -92,6 +93,7 @@ export function useVisualViewport() {
       window.removeEventListener("pageshow", update);
       window.removeEventListener("resize", onViewportChange);
       root.removeAttribute("data-standalone");
+      root.removeAttribute("data-ios-standalone");
       root.removeAttribute("data-pwa-keyboard");
       style.removeProperty("--app-viewport-height");
       style.removeProperty("--app-viewport-top");
