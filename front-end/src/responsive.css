@@ -99,7 +99,17 @@ html:has(.chat-app-shell[data-sidebar-popup="open"]) {
     box-shadow: none;
   }
   .chat-mobile-conversation:not(.hidden) { animation: mobile-conversation-in 260ms cubic-bezier(.22, 1, .36, 1); }
-  html, body, #root { background-color: var(--mobile-page-color, transparent); }
+  /* Paint the exposed page edges without changing layout or scroll height. */
+  html:has(.chat-app-shell) {
+    background-color: var(--mobile-page-color);
+    background-image: linear-gradient(var(--mobile-page-color) 50%, var(--mobile-bottom-color) 50%);
+  }
+  .chat-app-shell :is(.chat-sidebar-header, .chat-header) {
+    box-shadow: 0 -48px var(--mobile-page-color);
+  }
+  .chat-app-shell :is(.chat-navigation, .chat-composer) {
+    box-shadow: 0 48px var(--mobile-bottom-color);
+  }
   html:has(.auth-page) { background: linear-gradient(to right, #b06ab3, #4568dc); }
   .chat-mobile-list:not(.hidden) .chat-sidebar-items { animation: mobile-conversations-back 220ms cubic-bezier(.22, 1, .36, 1); }
   .chat-app-shell {
@@ -127,7 +137,13 @@ html:has(.chat-app-shell[data-sidebar-popup="open"]) {
   .chat-message-pane, .chat-input-box textarea,
   .composer-picker-items, .composer-emoji-picker .epr-body { overscroll-behavior-y: none; }
   /* Keep the search/header stationary and give the grid the only scroll range. */
-  .composer-picker { display: flex; flex-direction: column; overflow: hidden; }
+  .composer-picker {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: min(60dvh, calc(var(--app-viewport-height, 100dvh) - 100px));
+  }
+  .composer-picker input { font-size: 16px; }
   .composer-picker > :first-child { flex-shrink: 0; }
   .composer-picker-items { min-height: 0; }
   [data-mobile-view="list"] :is(.chat-mobile-list, .chat-sidebar) {

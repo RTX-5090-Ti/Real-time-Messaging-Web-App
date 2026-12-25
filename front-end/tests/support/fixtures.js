@@ -51,12 +51,42 @@ export async function apply(page) {
   expect(saved.ok()).toBeTruthy();
   await expect(page.getByText('Đã lưu giao diện.', { exact: true })).toBeVisible();
 }
+export async function checkMobileEdges(page, chat) {
+  const result = await page.evaluate(inChat => {
+    const root = getComputedStyle(document.documentElement);
+    const color = selector => getComputedStyle(document.querySelector(selector)).backgroundColor;
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const rgb = value => {
+      probe.style.color = value;
+      return getComputedStyle(probe).color;
+    };
+    const top = rgb(root.getPropertyValue('--mobile-page-color').trim());
+    const bottom = rgb(root.getPropertyValue('--mobile-bottom-color').trim());
+    const meta = rgb(document.querySelector('meta[name="theme-color"]').content);
+    const opaque = value => value.replace(/^rgba\((\d+, \d+, \d+), [\d.]+\)$/, 'rgb($1)');
+    const sidebar = document.querySelector('[data-appearance-kind="theme"] .chat-sidebar-content')
+      ? '.chat-sidebar-content' : '.chat-sidebar';
+    const header = inChat ? '.chat-header' : '.chat-sidebar-header';
+    const footer = inChat ? '.chat-composer' : '.chat-navigation';
+    const surface = color(header) === 'rgba(0, 0, 0, 0)' ? color(sidebar) : color(header);
+    probe.remove();
+    return { top, bottom, meta, header: opaque(surface), footer: opaque(color(footer)),
+      shadow: getComputedStyle(document.querySelector(footer)).boxShadow };
+  }, chat);
+  expect(result.meta).toBe(result.top);
+  expect(result.shadow).toContain(result.bottom);
+  expect(result.top).toBe(result.header);
+  expect(result.bottom).toBe(result.footer);
+}
 export async function closeSettings(page, peer) {
   await page.getByRole('button', { name: 'Close settings' }).click();
   // On mobile Settings was opened from the list. Measure the visible chat, not
   // WebKit's cached computed styles for descendants of display:none containers.
   if (!await page.getByPlaceholder('Write a message...').isVisible()) {
+    if (await page.locator('.chat-app-shell[data-appearance]').count()) await checkMobileEdges(page, false);
     await page.locator('.chat-conversation-row').filter({ hasText: peer.name }).click();
+    if (await page.locator('.chat-app-shell[data-appearance]').count()) await checkMobileEdges(page, true);
   }
   await expect(page.locator('.chat-message-pane')).toBeVisible();
 }

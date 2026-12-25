@@ -90,7 +90,22 @@ export default function Composer({
   const emojiBtnRef = useRef(null);
   const emojiBoxRef = useRef(null);
   const inputRef = useRef(null);
+  const gifSearchRef = useRef(null);
   const composerRef = useRef(null);
+
+  const keepInputFocus = (event) => {
+    const active = document.activeElement;
+    if (event.target.closest("button") && (active === inputRef.current || active === gifSearchRef.current)) {
+      event.preventDefault();
+    }
+  };
+
+  const closeGifPicker = () => {
+    if (document.activeElement === gifSearchRef.current) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+    setGifOpen(false);
+  };
 
   useEffect(() => {
     const composer = composerRef.current;
@@ -187,7 +202,11 @@ export default function Composer({
     <div ref={composerRef} className="chat-composer shrink-0 p-3 bg-white border-t dark:bg-zinc-950 sm:p-4 border-zinc-200 dark:border-zinc-800">
       <div className="composer-row flex items-end gap-3">
         {/* Attach */}
-        <div ref={attachWrapRef} className="relative">
+        <div
+          ref={attachWrapRef}
+          className="relative"
+          onMouseDownCapture={keepInputFocus}
+        >
           <input
             ref={fileInputRef}
             type="file"
@@ -200,12 +219,13 @@ export default function Composer({
             type="button"
             title="Attach"
             disabled={!chat || sending}
-            aria-expanded={attachOpen || gifOpen}
+            aria-expanded={attachOpen || gifOpen || stickerOpen}
             aria-haspopup="menu"
             onClick={() => {
               if (!chat || sending) return;
-              setGifOpen(false);
-              setAttachOpen((v) => !v);
+              closeGifPicker();
+              setStickerOpen(false);
+              setAttachOpen((v) => !v && !gifOpen && !stickerOpen);
             }}
             className={[
               "grid text-white transition rounded-full h-11 w-11 place-items-center active:scale-95",
@@ -222,7 +242,7 @@ export default function Composer({
               aria-hidden="true"
               className={[
                 "transition-transform duration-200 ease-out",
-                attachOpen || gifOpen ? "rotate-45" : "rotate-0",
+                attachOpen || gifOpen || stickerOpen ? "rotate-45" : "rotate-0",
               ].join(" ")}
             >
               <path
@@ -326,6 +346,7 @@ export default function Composer({
                   ) : null}
 
                   <input
+                    ref={gifSearchRef}
                     value={gifQuery}
                     onChange={(e) => setGifQuery(e.target.value)}
                     placeholder="Search GIFs…"
@@ -334,7 +355,7 @@ export default function Composer({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setGifOpen(false)}
+                  onClick={closeGifPicker}
                   className="grid w-9 h-9 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 place-items-center text-zinc-700 dark:text-zinc-100"
                   title="Close"
                 >
@@ -358,7 +379,7 @@ export default function Composer({
                       type="button"
                       onClick={() => {
                         addPendingGif(g);
-                        setGifOpen(false);
+                        closeGifPicker();
                       }}
                       className="relative overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:ring-2 hover:ring-violet-400"
                       title="Select GIF"
@@ -636,10 +657,7 @@ export default function Composer({
         {/* Send */}
         <button
           type="button"
-          onMouseDown={(event) => {
-            // Keep the keyboard open through the tap, without opening it for attachment-only sends.
-            if (document.activeElement === inputRef.current) event.preventDefault();
-          }}
+          onMouseDown={keepInputFocus}
           onClick={handleSend}
           disabled={!canSend}
           className={[

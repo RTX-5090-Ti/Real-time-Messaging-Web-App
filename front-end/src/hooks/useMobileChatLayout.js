@@ -34,11 +34,19 @@ export function useMobileChatLayout(view, tab, appearance, ready) {
     meta.name = "theme-color";
     meta.media = "(max-width: 767px)";
     const sync = () => {
-      // Use the opaque panel token even when the workspace is translucent.
-      const panel = getComputedStyle(element).getPropertyValue("--appearance-panel").trim();
-      const color = panel || (root.classList.contains("dark") ? "#09090b" : "#ffffff");
-      root.style.setProperty("--mobile-page-color", color);
-      meta.content = color;
+      const styles = getComputedStyle(element);
+      const token = name => styles.getPropertyValue("--appearance-" + name).trim();
+      // Custom and Themes use rgb(... / alpha) or hsl(... / alpha).
+      // Outside the workspace there is no image behind the glass.
+      const surface = token(view === "chat" ? "workspace-header" : "workspace-panel");
+      const top = surface.replace(/\s*\/\s*[\d.]+%?\s*\)$/, ")") ||
+        (root.classList.contains("dark") ? "#09090b" : "#ffffff");
+      // Chat header and composer share a surface. The list has a separate dock.
+      const bottom = view === "chat" ? top :
+        token("solid-navigation") || token("navigation") || "#18181b";
+      root.style.setProperty("--mobile-page-color", top);
+      root.style.setProperty("--mobile-bottom-color", bottom);
+      meta.content = top;
     };
     sync();
     document.head.append(meta);
@@ -48,8 +56,9 @@ export function useMobileChatLayout(view, tab, appearance, ready) {
       observer.disconnect();
       meta.remove();
       root.style.removeProperty("--mobile-page-color");
+      root.style.removeProperty("--mobile-bottom-color");
     };
-  }, [ready, appearance]);
+  }, [ready, appearance, view]);
 
   return shell;
 }

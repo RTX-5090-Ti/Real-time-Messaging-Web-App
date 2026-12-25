@@ -309,6 +309,43 @@ test('layout: sidebar, scrolling, jump to latest, info and profile stacking', as
   await expect(dialog).not.toBeVisible();
 });
 
+test('touch: attachment buttons preserve draft focus and allow GIF search', async ({ page, actors, isMobile }) => {
+  test.skip(!isMobile, 'Touch keyboard');
+  await page.route('https://api.giphy.com/**', route => route.fulfill({ json: { data: [] } }));
+  await enter(page, actors.b);
+  const draft = page.getByPlaceholder('Write a message...');
+  const attach = page.getByTitle('Attach', { exact: true });
+  const search = page.getByPlaceholder(/Search GIFs/);
+  await attach.tap();
+  await expect(draft).not.toBeFocused();
+  await attach.tap();
+  await draft.tap();
+  await draft.fill('Unsent draft');
+  await draft.evaluate(el => {
+    el.setSelectionRange(3, 3);
+    el.addEventListener('blur', () => { el.dataset.blurred = 'true'; });
+  });
+  await attach.tap();
+  await expect(draft).toBeFocused();
+  await page.getByRole('menuitem', { name: 'Choose sticker' }).tap();
+  await expect(draft).toBeFocused();
+  await page.locator('.composer-picker').filter({ hasText: 'Stickers' }).getByTitle('Close').tap();
+  await attach.tap();
+  await page.getByRole('menuitem', { name: 'Choose GIF' }).tap();
+  await expect(draft).toBeFocused();
+  expect(await draft.evaluate(el => [el.selectionStart, !!el.dataset.blurred])).toEqual([3, false]);
+  await search.tap();
+  await expect(search).toBeFocused();
+  await page.locator('.composer-picker').filter({ has: search }).getByTitle('Close').tap();
+  await expect(draft).toBeFocused();
+  await expect(draft).toHaveValue('Unsent draft');
+  await attach.tap();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('menuitem', { name: 'Choose file' }).tap();
+  await (await chooser).setFiles([]);
+  await expect(draft).toBeFocused();
+});
+
 test('touch: reply preserves composer focus, draft and reading position', async ({ page, actors, isMobile, browserName }) => {
   test.skip(!isMobile, 'Mobile long press only');
   await enter(page, actors.b);
