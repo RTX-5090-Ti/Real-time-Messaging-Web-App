@@ -28,15 +28,6 @@ export default function MessageFocusMenu({ anchorRef, mine, pinned, onClose, onR
     const panel = panelRef.current;
     if (!anchor || !panel) return;
     const viewport = window.visualViewport;
-    const width = viewport?.width || window.innerWidth;
-    const height = viewport?.height || window.innerHeight;
-    const left = viewport?.offsetLeft || 0;
-    const top = viewport?.offsetTop || 0;
-    const rect = anchor.getBoundingClientRect();
-    const panelWidth = Math.min(340, width - 24);
-    panel.style.width = `${panelWidth}px`;
-    panel.style.maxHeight = `${height - 24}px`;
-    panel.style.left = `${Math.max(left + 12, Math.min(mine ? rect.right - panelWidth : rect.left, left + width - panelWidth - 12))}px`;
 
     // Snapshot the rendered bubble, including attachments and the active theme.
     // The clone is inert: a held image must not open its lightbox on release.
@@ -45,33 +36,61 @@ export default function MessageFocusMenu({ anchorRef, mine, pinned, onClose, onR
     clone.removeAttribute("tabindex");
     for (const node of [clone, ...clone.querySelectorAll("[id]")]) node.removeAttribute("id");
     for (const media of clone.querySelectorAll("video, audio")) media.removeAttribute("autoplay");
-    clone.style.width = `${Math.min(rect.width || panelWidth, panelWidth)}px`;
     previewRef.current.replaceChildren(clone);
-    previewRef.current.style.maxHeight = `${Math.max(64, height - (mine ? 320 : 224))}px`;
-    const panelHeight = panel.getBoundingClientRect().height;
-    panel.style.top = `${Math.max(top + 12, Math.min(rect.top - 64, top + height - panelHeight - 12))}px`;
+    const place = () => {
+      const width = viewport?.width || window.innerWidth;
+      const height = viewport?.height || window.innerHeight;
+      const left = viewport?.offsetLeft || 0;
+      const top = viewport?.offsetTop || 0;
+      const rect = anchor.getBoundingClientRect();
+      const panelWidth = Math.min(340, width - 24);
+      panel.style.width = `${panelWidth}px`;
+      panel.style.maxHeight = `${height - 24}px`;
+      panel.style.left = `${Math.max(left + 12, Math.min(mine ? rect.right - panelWidth : rect.left, left + width - panelWidth - 12))}px`;
+      clone.style.width = `${Math.min(rect.width || panelWidth, panelWidth)}px`;
+      previewRef.current.style.maxHeight = `${Math.max(48, height - (mine ? 320 : 224))}px`;
+      panel.style.top = `${Math.max(top + 12, Math.min(rect.top - 64, top + height - panel.offsetHeight - 12))}px`;
+    };
+    place();
 
     const previousFocus = document.activeElement;
     const workspace = anchor.closest(".chat-workspace");
     const wasInert = workspace?.inert;
-    if (workspace) workspace.inert = true;
+    // Making the editor inert or focusing a menu button dismisses the iOS keyboard.
+    const editing = workspace?.contains(previousFocus) && previousFocus.matches(".chat-composer textarea");
     const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    panel.querySelector("button")?.focus({ preventScroll: true });
-    const close = () => onClose();
-    window.addEventListener("resize", close);
-    viewport?.addEventListener("resize", close);
-    viewport?.addEventListener("scroll", close);
+    const editorKey = event => {
+      if (event.key === "Escape" || event.key === "Tab") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === "Escape") dismiss();
+        else panel.querySelector("button")?.focus({ preventScroll: true });
+      }
+    };
+    if (editing) {
+      previousFocus.addEventListener("keydown", editorKey);
+    } else {
+      if (workspace) workspace.inert = true;
+      document.body.style.overflow = "hidden";
+      panel.querySelector("button")?.focus({ preventScroll: true });
+    }
+    window.addEventListener("resize", place);
+    viewport?.addEventListener("resize", place);
+    viewport?.addEventListener("scroll", place);
     return () => {
       clearTimeout(exitTimer.current);
-      if (workspace) workspace.inert = wasInert;
-      document.body.style.overflow = overflow;
-      window.removeEventListener("resize", close);
-      viewport?.removeEventListener("resize", close);
-      viewport?.removeEventListener("scroll", close);
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+      window.removeEventListener("resize", place);
+      viewport?.removeEventListener("resize", place);
+      viewport?.removeEventListener("scroll", place);
+      if (editing) previousFocus.removeEventListener("keydown", editorKey);
+      else {
+        if (workspace) workspace.inert = wasInert;
+        document.body.style.overflow = overflow;
+      }
+      if (previousFocus?.isConnected && (!editing || panel.contains(document.activeElement)))
+        previousFocus.focus({ preventScroll: true });
     };
-    // Snapshot placement once; resizing dismisses rather than moving a held message.
+    // Keep the original bubble snapshot and focus for the menu's lifetime.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anchorRef]);
 
@@ -87,6 +106,9 @@ export default function MessageFocusMenu({ anchorRef, mine, pinned, onClose, onR
 
   return createPortal(<div className={`message-focus-overlay${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-label="Tùy chọn tin nhắn"
     onPointerDown={event => { freshTouch.current = true; event.stopPropagation(); }}
+    onMouseDown={event => {
+      if (document.activeElement?.matches(".chat-composer textarea")) event.preventDefault();
+    }}
     onPointerUp={event => event.stopPropagation()}
     onClickCapture={event => {
       if (closingRef.current || (!freshTouch.current && event.detail !== 0)) { event.preventDefault(); event.stopPropagation(); }

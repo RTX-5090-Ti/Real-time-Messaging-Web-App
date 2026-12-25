@@ -66,10 +66,17 @@ export function useMessageListScroll({
     const el = listRef.current;
     if (!el) return;
     let wasVisible = el.clientHeight > 0;
+    let lastHeight = el.clientHeight;
     // Mobile keeps the selected chat mounted under display:none. Its history
     // can load while hidden, so chatId/message effects alone cannot position it.
     const observer = new ResizeObserver(() => {
       const visible = el.clientHeight > 0;
+      // A reply preview or keyboard can shrink the pane without adding a message.
+      // Keep the latest message visible only if the reader was already at the end.
+      if (visible && wasVisible && el.clientHeight < lastHeight && atBottomRef.current) {
+        el.scrollTop = el.scrollHeight;
+      }
+      lastHeight = el.clientHeight;
       if (visible && !wasVisible) {
         el.scrollTo({ top: el.scrollHeight, behavior: "auto" });
         atBottomRef.current = true;

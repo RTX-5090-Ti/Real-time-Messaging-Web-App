@@ -146,6 +146,9 @@ export function MessageBubble({
                 </div>
               ) : null}
               <div ref={bubbleRef} {...longPress}
+                onMouseDownCapture={event => {
+                  if (mobileActions && document.activeElement?.matches(".chat-composer textarea")) event.preventDefault();
+                }}
                 onClickCapture={consumeClick}
                 tabIndex={canOpen ? 0 : undefined}
                 onKeyDown={event => {

@@ -222,6 +222,42 @@ test('layout: sidebar, scrolling, jump to latest, info and profile stacking', as
   await expect(dialog).not.toBeVisible();
 });
 
+test('touch: reply preserves composer focus, draft and reading position', async ({ page, actors, isMobile, browserName }) => {
+  test.skip(!isMobile, 'Mobile long press only');
+  await enter(page, actors.b);
+  const input = page.getByPlaceholder('Write a message...');
+  await input.tap();
+  await input.fill('Unsent draft');
+  await input.evaluate(el => {
+    el.setSelectionRange(3, 3);
+    el.addEventListener('blur', () => { el.dataset.blurred = 'true'; });
+  });
+  const pane = page.locator('.chat-message-pane');
+  await pane.evaluate(el => { el.scrollTop = Math.floor(el.scrollHeight / 2); });
+  await expect(page.getByRole('button', { name: 'Về tin nhắn mới nhất' })).toBeVisible();
+  const target = await pane.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return [...el.querySelectorAll('.message-other .message-touch-target')].findIndex(node => {
+      const box = node.getBoundingClientRect();
+      return box.top > rect.top && box.bottom < rect.bottom;
+    });
+  });
+  expect(target).toBeGreaterThanOrEqual(0);
+  const bubble = pane.locator('.message-other .message-touch-target').nth(target);
+  const before = await pane.evaluate(el => el.scrollTop);
+  await hold(page, bubble, browserName);
+  const menu = page.locator('.message-focus-overlay');
+  await expect(menu).toBeVisible();
+  await page.evaluate(() => window.visualViewport.dispatchEvent(new Event('resize')));
+  await expect(input).toBeFocused();
+  await menu.getByRole('button', { name: 'Trả lời', exact: true }).tap();
+  await expect(page.locator('.chat-input-box').getByTitle('Cancel reply')).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('Unsent draft');
+  expect(await input.evaluate(el => [el.selectionStart, !!el.dataset.blurred])).toEqual([3, false]);
+  expect(Math.abs(await pane.evaluate(el => el.scrollTop) - before)).toBeLessThan(2);
+});
+
 test('touch: long press reactions and own/received message menus', async ({ page, actors, isMobile, browserName }) => {
   test.skip(!isMobile, 'Touch-specific; desktop hover is checked separately');
   await enter(page, actors.b);
