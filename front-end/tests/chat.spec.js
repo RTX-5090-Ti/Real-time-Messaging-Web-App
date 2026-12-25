@@ -286,6 +286,22 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   await expect.poll(() => composer.evaluate(el => Math.round(el.getBoundingClientRect().bottom))).toBe(456);
   await expect.poll(() => header.evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(36);
   await expect(draft).toBeFocused();
+  // Simulate a second, delayed document pan after the keyboard resize.
+  const pane = page.locator('.chat-message-pane');
+  const readingPosition = await pane.evaluate(el => {
+    el.scrollTop = Math.floor(el.scrollHeight / 2);
+    return el.scrollTop;
+  });
+  const extraSpace = await page.addStyleTag({ content: 'body { height: 200vh !important; }' });
+  expect(await page.evaluate(() => {
+    window.scrollTo(0, 300);
+    return window.scrollY;
+  })).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => bottom(composer)).toBe(456);
+  await expect(draft).toBeFocused();
+  expect(await pane.evaluate(el => el.scrollTop)).toBe(readingPosition);
+  await extraSpace.evaluate(el => el.remove());
   // iOS can leave the reported height one status bar short until the next scroll.
   await draft.blur();
   await page.evaluate(() => {

@@ -8,6 +8,8 @@ export function useVisualViewport() {
     const root = document.documentElement;
     const style = root.style;
     let settleTimer;
+    let openingTimer;
+    let frame;
     const editing = () => document.activeElement?.matches("input, textarea, [contenteditable]");
     const update = () => {
       const standalone = mode?.matches || navigator.standalone === true;
@@ -25,6 +27,28 @@ export function useVisualViewport() {
       const height = fullScreen ? `min(100dvh, ${layoutHeight}px)` : `${viewport.height}px`;
       style.setProperty("--app-viewport-height", height);
       style.setProperty("--app-viewport-top", fullScreen ? "0px" : `${viewport.offsetTop}px`);
+    };
+    // iOS can pan the document after resizing the visual viewport for focus.
+    // The fixed shell already tracks offsetTop. Only undo the outer scroll.
+    const composing = () => root.hasAttribute("data-standalone") &&
+      window.innerWidth < 768 && viewport?.scale === 1 &&
+      document.activeElement?.closest('.chat-app-shell[data-mobile-view="chat"] .chat-composer');
+    const alignComposer = () => {
+      if (frame !== undefined || !composing()) return;
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        if (!composing()) return;
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+        update();
+      });
+    };
+    const onFocus = () => {
+      update();
+      clearTimeout(openingTimer);
+      if (!composing()) return;
+      alignComposer();
+      // Some keyboard animations finish without a final scroll/resize event.
+      openingTimer = setTimeout(alignComposer, 400);
     };
     // The final keyboard animation frame may arrive without a resize event.
     const settle = () => {
@@ -45,11 +69,17 @@ export function useVisualViewport() {
     mode?.addEventListener?.("change", update);
     window.addEventListener("pageshow", update);
     window.addEventListener("resize", update);
-    document.addEventListener("focusin", update);
+    window.addEventListener("scroll", alignComposer, { passive: true });
+    viewport?.addEventListener("resize", alignComposer);
+    document.addEventListener("focusin", onFocus);
     document.addEventListener("focusout", settle);
     return () => {
       clearTimeout(settleTimer);
-      document.removeEventListener("focusin", update);
+      clearTimeout(openingTimer);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", alignComposer);
+      viewport?.removeEventListener("resize", alignComposer);
+      document.removeEventListener("focusin", onFocus);
       document.removeEventListener("focusout", settle);
       viewport?.removeEventListener("resize", update);
       viewport?.removeEventListener("scroll", update);
