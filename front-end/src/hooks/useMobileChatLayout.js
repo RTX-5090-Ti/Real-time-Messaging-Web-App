@@ -7,22 +7,29 @@ export function useMobileChatLayout(view, tab, appearance, ready) {
   useLayoutEffect(() => {
     if (!ready || !window.matchMedia) return;
     const mobile = window.matchMedia("(max-width: 767px)");
+    const items = shell.current?.querySelector(".chat-sidebar-items");
+    const listScroller = () => document.documentElement.hasAttribute("data-standalone") && items ? items : window;
     const remember = () => {
-      if (mobile.matches && view === "list") positions.current[tab] = Math.max(0, window.scrollY);
+      if (mobile.matches && view === "list") {
+        positions.current[tab] = Math.max(0, listScroller() === window ? window.scrollY : items.scrollTop);
+      }
     };
     const restore = () => {
       // Hiding the list already collapses the document to one screen. Avoid
       // asking Safari to scroll to the top again during its toolbar transition.
       if (!mobile.matches || view !== "list") return;
       const target = positions.current[tab] || 0;
-      if (Math.abs(window.scrollY - target) > 1) window.scrollTo(0, target);
+      if (listScroller() === items) items.scrollTop = target;
+      else if (Math.abs(window.scrollY - target) > 1) window.scrollTo(0, target);
     };
     restore();
     mobile.addEventListener("change", restore);
     window.addEventListener("scroll", remember, { passive: true });
+    items?.addEventListener("scroll", remember, { passive: true });
     return () => {
       mobile.removeEventListener("change", restore);
       window.removeEventListener("scroll", remember);
+      items?.removeEventListener("scroll", remember);
     };
   }, [ready, view, tab]);
 

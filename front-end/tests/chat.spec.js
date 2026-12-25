@@ -222,6 +222,64 @@ test('sidebar popups lock background scrolling until closed', async ({ page, isM
   }
 });
 
+test('standalone: safe areas, independent list scroll and keyboard recovery', async ({ page, actors, isMobile, browserName }) => {
+  test.skip(!isMobile, 'Mobile standalone layout');
+  // Simulate the launch signal only. Playwright does not install iOS web apps.
+  await page.addInitScript(webkit => {
+    if (webkit) Object.defineProperty(navigator, 'standalone', { value: true });
+    else {
+      const match = window.matchMedia.bind(window);
+      window.matchMedia = query => match(query === '(display-mode: standalone)' ? 'all' : query);
+    }
+  }, browserName === 'webkit');
+  await enter(page);
+  await page.addStyleTag({ content: `
+    html[data-standalone] { --pwa-top: 59px; --pwa-bottom: 34px; }
+    .chat-sidebar-items::before { content: ""; display: block; height: 150vh; }
+  ` });
+  const items = page.locator('.chat-sidebar-items');
+  const nav = page.locator('.chat-navigation');
+  const row = page.locator('.chat-conversation-row').filter({ hasText: actors.b.name });
+  await expect(page.locator('.chat-sidebar-header')).toHaveCSS('padding-top', '59px');
+  await expect(nav).toHaveCSS('padding-bottom', '34px');
+  await items.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect(row).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect((await row.boundingBox()).y).toBeLessThan((await nav.boundingBox()).y);
+  await nav.getByRole('button', { name: 'Friends' }).tap();
+  await expect.poll(() => items.evaluate(el => el.scrollTop)).toBe(0);
+  await nav.getByRole('button', { name: 'All chats' }).tap();
+  await expect(row).toBeInViewport();
+  await row.tap();
+  const composer = page.locator('.chat-composer');
+  const header = page.locator('.chat-header');
+  await expect(header).toHaveCSS('padding-top', '67px');
+  await expect(composer).toHaveCSS('padding-bottom', '34px');
+  const draft = page.getByPlaceholder('Write a message...');
+  await draft.fill('Unsent draft');
+  await page.evaluate(() => {
+    Object.defineProperties(window.visualViewport, {
+      height: { configurable: true, value: 420 },
+      offsetTop: { configurable: true, value: 36 },
+    });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await expect(composer).toHaveCSS('padding-bottom', '10px');
+  await expect.poll(() => composer.evaluate(el => Math.round(el.getBoundingClientRect().bottom))).toBe(456);
+  await expect.poll(() => header.evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(36);
+  await expect(draft).toBeFocused();
+  await page.evaluate(() => {
+    delete window.visualViewport.height;
+    delete window.visualViewport.offsetTop;
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await expect(composer).toHaveCSS('padding-bottom', '34px');
+  await expect(draft).toHaveValue('Unsent draft');
+  await page.getByRole('button', { name: 'Back to conversations' }).tap();
+  await expect(row).toBeInViewport();
+  await noHorizontalOverflow(page);
+});
+
 test('mobile edges: document scrolling, bottom navigation and list restoration', async ({ page, actors, isMobile }) => {
   test.skip(!isMobile, 'Desktop uses separate panes');
   await enter(page);

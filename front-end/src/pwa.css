@@ -1,0 +1,67 @@
+/* Standalone windows have no browser toolbar to collapse on document scroll. */
+@media (max-width: 767px) {
+  html[data-standalone] {
+    --pwa-top: env(safe-area-inset-top, 0px);
+    --pwa-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html[data-standalone][data-pwa-keyboard] { --pwa-bottom: 0px; }
+  html[data-standalone]:has(.chat-app-shell) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  [data-standalone] .chat-app-shell {
+    position: fixed;
+    inset: var(--app-viewport-top, 0px) 0 auto;
+    height: var(--app-viewport-height, 100dvh);
+    min-height: 0;
+    --nav-bottom: max(8px, var(--pwa-bottom));
+  }
+  /* Apply the keyboard offset only once, at the shell. */
+  [data-standalone] .chat-workspace,
+  [data-standalone] .chat-mobile-conversation,
+  [data-standalone] [data-mobile-view="list"] :is(.chat-mobile-list, .chat-sidebar) {
+    top: auto;
+    height: 100%;
+    min-height: 0;
+  }
+  [data-standalone] .chat-sidebar-content {
+    flex: 1 1 auto;
+    padding-bottom: 0;
+  }
+  [data-standalone] .chat-sidebar-header {
+    height: calc(72px + var(--pwa-top));
+    padding-top: var(--pwa-top);
+  }
+  [data-standalone] .chat-sidebar-search { flex-shrink: 0; }
+  [data-standalone] .chat-sidebar-items {
+    flex: 1 1 0;
+    overscroll-behavior-y: contain;
+    padding-bottom: 12px;
+  }
+  [data-standalone] .chat-app-shell:not([data-sidebar-popup="open"]) .chat-sidebar-items {
+    overflow-y: auto;
+  }
+  [data-standalone] .chat-navigation { position: relative; inset: auto; }
+  [data-standalone] .chat-header { padding-top: calc(8px + var(--pwa-top)); }
+  [data-standalone] .chat-composer { padding-bottom: max(10px, var(--pwa-bottom)); }
+  [data-standalone] .composer-picker {
+    max-height: min(60dvh, calc(var(--app-viewport-height, 100dvh) - var(--pwa-top) - 100px));
+  }
+  [data-standalone] .settings-content { padding-bottom: max(16px, var(--pwa-bottom)); }
+  [data-standalone] .chat-info-drawer { padding-bottom: var(--pwa-bottom); }
+  [data-standalone] .notifications-popover > div {
+    max-height: calc(var(--app-viewport-height, 100dvh) - var(--pwa-top) - var(--pwa-bottom) - 92px);
+  }
+  /* iOS black-translucent uses light status icons even on pale chat themes. */
+  @supports (-webkit-touch-callout: none) {
+    [data-standalone] body::after {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: var(--pwa-top);
+      pointer-events: none;
+      z-index: 9999;
+      background: linear-gradient(#0008 0%, #0007 60%, transparent);
+    }
+  }
+}

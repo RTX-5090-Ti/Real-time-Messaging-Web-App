@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./index.css";
 import "./responsive.css";
+import "./pwa.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <BrowserRouter>
