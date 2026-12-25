@@ -8,8 +8,11 @@ export function useVisualViewport() {
     const root = document.documentElement;
     const style = root.style;
     let settleTimer;
-    let openingTimer;
+    let followUntil = 0;
     let frame;
+    const setStyle = (key, value) => {
+      if (style.getPropertyValue(key) !== value) style.setProperty(key, value);
+    };
     const editing = () => document.activeElement?.matches("input, textarea, [contenteditable]");
     const update = () => {
       const standalone = mode?.matches || navigator.standalone === true;
@@ -25,8 +28,8 @@ export function useVisualViewport() {
       // A Home Screen window may be shorter than the physical display.
       // Keep controls inside the window even when iOS reserves a status bar.
       const height = fullScreen ? `min(100dvh, ${layoutHeight}px)` : `${viewport.height}px`;
-      style.setProperty("--app-viewport-height", height);
-      style.setProperty("--app-viewport-top", fullScreen ? "0px" : `${viewport.offsetTop}px`);
+      setStyle("--app-viewport-height", height);
+      setStyle("--app-viewport-top", fullScreen ? "0px" : `${viewport.offsetTop}px`);
     };
     // iOS can pan the document after resizing the visual viewport for focus.
     // The fixed shell already tracks offsetTop. Only undo the outer scroll.
@@ -35,23 +38,28 @@ export function useVisualViewport() {
       document.activeElement?.closest('.chat-app-shell[data-mobile-view="chat"] .chat-composer');
     const alignComposer = () => {
       if (frame !== undefined || !composing()) return;
-      frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame((now) => {
         frame = undefined;
         if (!composing()) return;
-        if (window.scrollY !== 0) window.scrollTo(0, 0);
+        if (window.scrollY !== 0) window.scrollTo({ top: 0, behavior: "instant" });
         update();
+        // Sample while iOS animates, including frames with no viewport event.
+        // The last frame also checks the final position without forcing a move.
+        if (now < followUntil) alignComposer();
       });
     };
+    const onViewportChange = () => {
+      if (composing()) alignComposer();
+      else update();
+    };
     const onFocus = () => {
-      update();
-      clearTimeout(openingTimer);
-      if (!composing()) return;
+      if (!composing()) return update();
+      followUntil = performance.now() + 400;
       alignComposer();
-      // Some keyboard animations finish without a final scroll/resize event.
-      openingTimer = setTimeout(alignComposer, 400);
     };
     // The final keyboard animation frame may arrive without a resize event.
     const settle = () => {
+      followUntil = 0;
       if (!root.hasAttribute("data-standalone")) return;
       clearTimeout(settleTimer);
       settleTimer = setTimeout(() => {
@@ -64,28 +72,25 @@ export function useVisualViewport() {
       }, 400);
     };
     update();
-    viewport?.addEventListener("resize", update);
-    viewport?.addEventListener("scroll", update);
+    viewport?.addEventListener("resize", onViewportChange);
+    viewport?.addEventListener("scroll", onViewportChange);
     mode?.addEventListener?.("change", update);
     window.addEventListener("pageshow", update);
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", onViewportChange);
     window.addEventListener("scroll", alignComposer, { passive: true });
-    viewport?.addEventListener("resize", alignComposer);
     document.addEventListener("focusin", onFocus);
     document.addEventListener("focusout", settle);
     return () => {
       clearTimeout(settleTimer);
-      clearTimeout(openingTimer);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", alignComposer);
-      viewport?.removeEventListener("resize", alignComposer);
       document.removeEventListener("focusin", onFocus);
       document.removeEventListener("focusout", settle);
-      viewport?.removeEventListener("resize", update);
-      viewport?.removeEventListener("scroll", update);
+      viewport?.removeEventListener("resize", onViewportChange);
+      viewport?.removeEventListener("scroll", onViewportChange);
       mode?.removeEventListener?.("change", update);
       window.removeEventListener("pageshow", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", onViewportChange);
       root.removeAttribute("data-standalone");
       root.removeAttribute("data-pwa-keyboard");
       style.removeProperty("--app-viewport-height");

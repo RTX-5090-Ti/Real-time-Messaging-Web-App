@@ -274,6 +274,22 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   await attach.tap();
   await expect(composer).toHaveCSS('padding-bottom', '34px');
   const draft = page.getByPlaceholder('Write a message...');
+  // Opening frames can change without a corresponding resize event on iOS.
+  const openingBottoms = await draft.evaluate(async input => {
+    const composer = input.closest('.chat-composer');
+    input.focus();
+    const bottoms = [];
+    for (const [height, offsetTop] of [[600, 8], [520, 19], [450, 30]]) {
+      Object.defineProperties(window.visualViewport, {
+        height: { configurable: true, value: height },
+        offsetTop: { configurable: true, value: offsetTop },
+      });
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      bottoms.push(Math.round(composer.getBoundingClientRect().bottom));
+    }
+    return bottoms;
+  });
+  expect(openingBottoms).toEqual([608, 539, 480]);
   await draft.fill('Unsent draft');
   await page.evaluate(() => {
     Object.defineProperties(window.visualViewport, {
