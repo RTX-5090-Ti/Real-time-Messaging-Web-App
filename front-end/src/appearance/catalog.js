@@ -374,9 +374,11 @@ export function appearanceBoundary(selection) {
     for (const name of appearanceTokenNames)
       style[`--appearance-${mode}-${name}`] = normalized[mode][name];
   if (normalized.kind === "theme" && Object.hasOwn(themeBackgrounds, normalized.id)) {
+    const theme = getTheme(normalized.id);
+    style["--appearance-solid-navigation"] = `rgb(${theme.colors.navigation})`;
     style["--appearance-theme-image"] = `url("${themeBackgrounds[normalized.id]}")`;
     style["--appearance-workspace-blur"] = `${Math.min(35, Math.max(0, Number(definition.backdropBlur) || 0))}px`;
-    return { "data-appearance": normalized.id, "data-appearance-kind": "theme", "data-appearance-mode": getTheme(normalized.id).mode, style };
+    return { "data-appearance": normalized.id, "data-appearance-kind": "theme", "data-appearance-mode": theme.mode, style };
   }
   return { "data-appearance": normalized.id, style };
 }

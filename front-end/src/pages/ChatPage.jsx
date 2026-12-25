@@ -1104,7 +1104,9 @@ export default function ChatPage() {
   };
 
   return (
-    <div ref={shellRef} data-mobile-view={mobileView} {...appearanceBoundary(displayAppearance)} className={`chat-app-shell w-full h-[100svh] p-0 sm:p-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc] ${displayAppearance?.mode === "dark" ? "dark" : ""}`}>
+    <div ref={shellRef} data-mobile-view={mobileView}
+      data-sidebar-popup={searchOpen || createGroupOpen || noti.notiOpen ? "open" : undefined}
+      {...appearanceBoundary(displayAppearance)} className={`chat-app-shell w-full h-[100svh] p-0 sm:p-4 bg-gradient-to-r from-[#b06ab3] to-[#4568dc] ${displayAppearance?.mode === "dark" ? "dark" : ""}`}>
       {reportToastVersion > 0 && <FeatureToast key={reportToastVersion} />}
       <div className="chat-workspace h-full w-full sm:rounded-[28px] overflow-hidden sm:shadow-xl bg-white flex min-h-0">
         {/* Sidebar */}

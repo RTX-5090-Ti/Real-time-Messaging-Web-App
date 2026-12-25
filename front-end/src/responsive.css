@@ -54,6 +54,20 @@
   .conversation-focus-panel [role="menuitem"] { transition: none; }
 }
 .chat-app-shell { height: 100dvh; }
+/* The mobile list scrolls the document, desktop scrolls independent panes. */
+html:has(.chat-app-shell[data-sidebar-popup="open"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+[data-sidebar-popup="open"] :is(.chat-sidebar-items, .chat-message-pane) {
+  overflow-y: hidden;
+  touch-action: pinch-zoom;
+}
+.notifications-popover > div,
+.notifications-popover .overflow-y-auto { overscroll-behavior-y: contain; }
+[data-sidebar-popup="open"] .fixed:has(> .responsive-dialog) > :not(.responsive-dialog) {
+  touch-action: pinch-zoom;
+}
 .chat-main { min-height: 0; }
 .chat-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 10px; }
 .chat-header-tools { display: contents; }
@@ -123,6 +137,10 @@
   .chat-sidebar-items { flex: 1 0 auto; overflow: visible; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   .chat-sidebar-search { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
   .chat-sidebar { flex-direction: column-reverse; border-right: 0; }
+  /* Rows scroll behind the fixed bar, including the raised avatar rim. */
+  .chat-app-shell[data-appearance-kind="theme"] .chat-navigation {
+    --appearance-navigation: var(--appearance-solid-navigation);
+  }
   .chat-navigation {
     position: fixed; inset: auto 0 0; z-index: 20;
     flex-direction: row; width: 100%; flex-shrink: 0; gap: 4px;
@@ -215,7 +233,22 @@
   .appearance-studio :is(.theme-editor-header, .cte-editor-header) { margin-bottom: 8px; }
   .appearance-studio .theme-editor-layout { gap: 8px; }
   .appearance-studio .theme-preview-pane { padding: 0; }
-  .appearance-studio:is([data-active-tab="themes"], [data-active-tab="custom"]) .theme-preview-pane .cte-preview { max-width: calc(18dvh * 16 / 9); }
+  .appearance-studio[data-active-tab="custom"] .theme-preview-pane .cte-preview { max-width: calc(18dvh * 16 / 9); }
+  /* Let the sample chat determine its height instead of cropping it to 16:9. */
+  .appearance-studio[data-active-tab="themes"] .theme-preview-pane .themed-preview {
+    max-width: 480px; padding: 10px; font-size: clamp(7px, 2.4cqw, 10px); line-height: 1.3;
+  }
+  .themed-preview .cte-preview-label { font-size: 11px; margin-bottom: 7px; }
+  .themed-preview .cte-app { aspect-ratio: auto; grid-template-columns: 9% 31% minmax(0, 1fr); border-radius: 12px; }
+  .themed-preview .cte-app svg { width: 1.5em; height: 1.5em; }
+  .themed-preview .cte-nav { padding: 1em 0; gap: 1.2em; }
+  .themed-preview .cte-list-header { padding: .8em; }
+  .themed-preview .cte-search { margin: .7em; }
+  .themed-preview .cte-row { padding: .7em .4em; }
+  .themed-preview .cte-chat-header, .themed-preview .cte-composer { padding: .6em .8em; }
+  .themed-preview .cte-messages { gap: .65em; padding: .8em; }
+  .themed-preview .cte-message p { padding: .6em .85em; border-radius: 1.2em; }
+  .themed-preview .cte-day, .themed-preview .cte-message time { display: none; }
   .theme-editor-controls :is(.theme-editor-footer, .cte-footer) { flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 12px; }
   .theme-editor-controls :is(.theme-editor-footer, .cte-footer) > button { flex: 1; min-height: 44px; justify-content: center; font-size: 12px; padding-inline: 8px; }
   .theme-picker-popover { position: relative; top: auto; margin-top: 8px; max-height: none; }
@@ -240,6 +273,16 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .chat-mobile-conversation:not(.hidden), .chat-mobile-list:not(.hidden) .chat-sidebar-items { animation: none; }
+}
+
+/* Leave room to scroll the controls under the pinned sample on short phones. */
+@media (max-width: 767px) and (min-height: 601px) and (max-height: 710px) {
+  .appearance-studio[data-active-tab="themes"] > header p,
+  .appearance-studio[data-active-tab="themes"] .theme-editor-header { display: none; }
+  .appearance-studio[data-active-tab="themes"] > :is(header, [role="tablist"]) { margin-bottom: 8px; }
+  .appearance-studio[data-active-tab="themes"] .theme-preview-pane .themed-preview {
+    font-size: clamp(7px, 2.4cqw, 8px);
+  }
 }
 
 /* Short landscape screens must retain access to every control. */

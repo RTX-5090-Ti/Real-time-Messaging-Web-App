@@ -135,6 +135,35 @@ for (const [name, id, color] of themes) {
   });
 }
 
+test('sidebar popups lock background scrolling until closed', async ({ page, isMobile }) => {
+  await enter(page);
+  await page.addStyleTag({ content: `
+    .chat-sidebar-items::after, .notifications-popover .overflow-y-auto::after,
+    .responsive-dialog .overflow-auto::after { content: ""; display: block; height: 160vh; }
+  ` });
+  const background = isMobile ? page.locator('html') : page.locator('.chat-sidebar-items');
+  const scroll = () => background.evaluate(el => el.scrollTop);
+  await background.evaluate(el => { el.scrollTop = 12; });
+  await expect.poll(scroll).toBe(12);
+  for (const title of ['Find friend', 'Create group chat', 'Notifications']) {
+    const trigger = page.getByTitle(title, { exact: true });
+    if (isMobile) await trigger.tap(); else await trigger.click();
+    const box = page.locator(title === 'Notifications' ? '.notifications-popover' : '.responsive-dialog').filter({ visible: true });
+    await expect(box).toBeVisible();
+    await expect(background).toHaveCSS('overflow-y', 'hidden');
+    if (title !== 'Find friend') {
+      const items = box.locator('.overflow-auto, .overflow-y-auto').first();
+      await expect(items).toHaveCSS('overflow-y', 'auto');
+      await items.evaluate(el => { el.scrollTop = 100; });
+      await expect.poll(() => items.evaluate(el => el.scrollTop)).toBe(100);
+    }
+    await box.getByTitle('Close', { exact: true }).click();
+    await expect(box).not.toBeVisible();
+    await expect(background).not.toHaveCSS('overflow-y', 'hidden');
+    expect(await scroll()).toBe(12);
+  }
+});
+
 test('mobile edges: document scrolling, bottom navigation and list restoration', async ({ page, actors, isMobile }) => {
   test.skip(!isMobile, 'Desktop uses separate panes');
   await enter(page);
