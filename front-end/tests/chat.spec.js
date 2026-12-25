@@ -225,21 +225,14 @@ test('sidebar popups lock background scrolling until closed', async ({ page, isM
 test('standalone: safe areas, independent list scroll and keyboard recovery', async ({ page, actors, isMobile, browserName }) => {
   test.skip(!isMobile, 'Mobile standalone layout');
   // Simulate the launch signal only. Playwright does not install iOS web apps.
-  // Remove the simulated browser toolbar space for the standalone window.
+  // Give WebKit an actual smaller window. Only the physical display is taller.
   if (browserName === 'webkit') {
-    await page.setViewportSize(await page.evaluate(() => ({ width: screen.width, height: screen.height })));
+    await page.setViewportSize({ width: 390, height: 785 });
   }
   await page.addInitScript(webkit => {
     if (webkit) {
       Object.defineProperty(navigator, 'standalone', { value: true });
-      // Keep the emulated screen intact while iOS reports a shorter viewport.
-      const short = screen.height - 59;
-      Object.defineProperty(window, 'innerHeight', { value: short });
-      Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: short });
-      document.addEventListener('DOMContentLoaded', () => {
-        Object.defineProperty(document.documentElement, 'clientHeight', { value: short });
-        window.dispatchEvent(new Event('resize'));
-      }, { once: true });
+      Object.defineProperty(screen, 'height', { value: 844 });
     }
     else {
       const match = window.matchMedia.bind(window);
@@ -256,9 +249,10 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   const row = page.locator('.chat-conversation-row').filter({ hasText: actors.b.name });
   await expect(page.locator('.chat-sidebar-header')).toHaveCSS('padding-top', '59px');
   await expect(nav).toHaveCSS('padding-bottom', '34px');
-  const fullHeight = await page.evaluate(() => navigator.standalone ? screen.height : innerHeight);
+  const fullHeight = page.viewportSize().height;
   const bottom = locator => locator.evaluate(el => Math.round(el.getBoundingClientRect().bottom));
   await expect.poll(() => bottom(nav)).toBe(fullHeight);
+  await expect(nav).toBeInViewport({ ratio: 0.99 });
   expect(await page.evaluate(() => getComputedStyle(document.body, '::after').backgroundImage)).toBe('none');
   await items.evaluate(el => { el.scrollTop = el.scrollHeight; });
   await expect(row).toBeInViewport();
@@ -273,6 +267,11 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   const header = page.locator('.chat-header');
   await expect(header).toHaveCSS('padding-top', '67px');
   await expect.poll(() => bottom(composer)).toBe(fullHeight);
+  await expect(composer).toBeInViewport({ ratio: 0.99 });
+  const attach = composer.getByTitle('Attach', { exact: true });
+  await attach.tap();
+  await expect(attach).toHaveAttribute('aria-expanded', 'true');
+  await attach.tap();
   await expect(composer).toHaveCSS('padding-bottom', '34px');
   const draft = page.getByPlaceholder('Write a message...');
   await draft.fill('Unsent draft');
@@ -291,7 +290,7 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   await draft.blur();
   await page.evaluate(() => {
     Object.defineProperties(window.visualViewport, {
-      height: { configurable: true, value: navigator.standalone ? screen.height - 59 : window.innerHeight - 59 },
+      height: { configurable: true, value: window.innerHeight - 59 },
       offsetTop: { configurable: true, value: 0 },
     });
     window.visualViewport.dispatchEvent(new Event('resize'));
@@ -307,6 +306,9 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   });
   await expect(composer).toHaveCSS('padding-bottom', '10px');
   await draft.blur();
+  // Even a stale keyboard-sized measurement must not leave half the app blank.
+  await expect(composer).toHaveCSS('padding-bottom', '34px');
+  await expect.poll(() => bottom(composer)).toBe(fullHeight);
   await page.evaluate(() => {
     delete window.visualViewport.height;
     delete window.visualViewport.offsetTop;
