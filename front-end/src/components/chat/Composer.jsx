@@ -96,14 +96,14 @@ export default function Composer({
     const composer = composerRef.current;
     if (!composer || !window.matchMedia) return;
     const mobile = window.matchMedia("(max-width: 767px)");
-    let previous;
+    let previous, scroller;
     const start = event => {
-      previous = mobile.matches && event.touches.length === 1 &&
-        !event.target.closest(".composer-picker, .composer-emoji-picker")
-        ? event.touches[0] : null;
+      previous = mobile.matches && event.touches.length === 1 ? event.touches[0] : null;
+      if (!previous) return;
+      scroller = event.target.closest(".composer-picker-items, .composer-emoji-picker .epr-body, textarea");
     };
     // iOS can pan the visual viewport behind the keyboard even if the page
-    // has no scroll range. Let a multiline draft consume its own swipes.
+    // has no scroll range. Allow vertical motion only inside a scrollable draft or picker.
     const move = event => {
       if (!previous || event.touches.length !== 1 || !event.cancelable ||
           window.visualViewport?.scale > 1) return;
@@ -112,11 +112,11 @@ export default function Composer({
       const dx = point.clientX - previous.clientX;
       previous = point;
       if (Math.abs(dy) <= Math.abs(dx)) return;
-      const input = inputRef.current;
-      if (input && event.target === input) {
-        if (input.selectionStart !== input.selectionEnd) return;
-        const remaining = input.scrollHeight - input.clientHeight - input.scrollTop;
-        if (dy > 0 ? input.scrollTop > 0 : remaining > 1) return;
+      if (event.target.matches("input, textarea") &&
+          event.target.selectionStart !== event.target.selectionEnd) return;
+      if (scroller) {
+        const remaining = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+        if (dy > 0 ? scroller.scrollTop > 0 : remaining > 1) return;
       }
       event.preventDefault();
     };
@@ -347,7 +347,7 @@ export default function Composer({
               ) : null}
             </div>
 
-            <div className="p-3 max-h-[360px] overflow-auto">
+            <div className="composer-picker-items p-3 max-h-[360px] overflow-auto">
               {gifLoading ? (
                 <div className="text-sm text-zinc-500">Loading…</div>
               ) : (
@@ -409,7 +409,7 @@ export default function Composer({
               </button>
             </div>
 
-            <div className="p-3 max-h-[340px] overflow-auto">
+            <div className="composer-picker-items p-3 max-h-[340px] overflow-auto">
               <div className="grid grid-cols-3 gap-2">
                 {STICKERS.map((url, idx) => (
                   <button
