@@ -395,7 +395,8 @@ export function useChatComposer({
           rawAttachments,
         });
 
-        setText("");
+        // The composer stays editable during an attachment send.
+        setText(current => current === text ? "" : current);
 
         // clear sent image+gif, keep raw file items
         setPending((prev) => {

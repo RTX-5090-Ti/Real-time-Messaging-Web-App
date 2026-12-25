@@ -550,7 +550,7 @@ export default function Composer({
               }}
               placeholder={chat ? "Write a message..." : "Select a chat first"}
               rows={1}
-              disabled={!chat || sending}
+              disabled={!chat}
               className="flex-1 min-w-0 text-sm bg-transparent outline-none resize-none text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 disabled:opacity-60"
             />
 
@@ -636,6 +636,10 @@ export default function Composer({
         {/* Send */}
         <button
           type="button"
+          onMouseDown={(event) => {
+            // Keep the keyboard open through the tap, without opening it for attachment-only sends.
+            if (document.activeElement === inputRef.current) event.preventDefault();
+          }}
           onClick={handleSend}
           disabled={!canSend}
           className={[
