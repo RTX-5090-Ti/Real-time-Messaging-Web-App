@@ -14,10 +14,18 @@ export function useVisualViewport() {
       // Preserve browser pinch zoom rather than resizing the app beneath it.
       if (!viewport || viewport.scale !== 1) return;
       // On iOS the home inset can persist above an already visible keyboard.
-      const keyboard = standalone && Math.max(root.clientHeight, window.innerHeight) - viewport.height > 100;
+      const layoutHeight = Math.max(root.clientHeight, window.innerHeight);
+      const keyboard = standalone && layoutHeight - viewport.height > 100;
       root.toggleAttribute("data-pwa-keyboard", keyboard);
       const fullScreen = standalone && !keyboard;
-      style.setProperty("--app-viewport-height", fullScreen ? "100dvh" : `${viewport.height}px`);
+      // A full-width iPhone Home Screen window can lose one status bar in
+      // both its layout and visual measurements. Never add an inset twice.
+      const screen = window.screen;
+      const phoneWindow = fullScreen && navigator.standalone === true &&
+        window.innerWidth < 768 && screen.width === window.innerWidth &&
+        screen.height >= layoutHeight && screen.height - layoutHeight <= 100;
+      const height = phoneWindow ? `${screen.height}px` : "100dvh";
+      style.setProperty("--app-viewport-height", fullScreen ? height : `${viewport.height}px`);
       style.setProperty("--app-viewport-top", fullScreen ? "0px" : `${viewport.offsetTop}px`);
     };
     // The final keyboard animation frame may arrive without a resize event.

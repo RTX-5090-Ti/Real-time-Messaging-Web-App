@@ -225,8 +225,22 @@ test('sidebar popups lock background scrolling until closed', async ({ page, isM
 test('standalone: safe areas, independent list scroll and keyboard recovery', async ({ page, actors, isMobile, browserName }) => {
   test.skip(!isMobile, 'Mobile standalone layout');
   // Simulate the launch signal only. Playwright does not install iOS web apps.
+  // Remove the simulated browser toolbar space for the standalone window.
+  if (browserName === 'webkit') {
+    await page.setViewportSize(await page.evaluate(() => ({ width: screen.width, height: screen.height })));
+  }
   await page.addInitScript(webkit => {
-    if (webkit) Object.defineProperty(navigator, 'standalone', { value: true });
+    if (webkit) {
+      Object.defineProperty(navigator, 'standalone', { value: true });
+      // Keep the emulated screen intact while iOS reports a shorter viewport.
+      const short = screen.height - 59;
+      Object.defineProperty(window, 'innerHeight', { value: short });
+      Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: short });
+      document.addEventListener('DOMContentLoaded', () => {
+        Object.defineProperty(document.documentElement, 'clientHeight', { value: short });
+        window.dispatchEvent(new Event('resize'));
+      }, { once: true });
+    }
     else {
       const match = window.matchMedia.bind(window);
       window.matchMedia = query => match(query === '(display-mode: standalone)' ? 'all' : query);
@@ -242,6 +256,10 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   const row = page.locator('.chat-conversation-row').filter({ hasText: actors.b.name });
   await expect(page.locator('.chat-sidebar-header')).toHaveCSS('padding-top', '59px');
   await expect(nav).toHaveCSS('padding-bottom', '34px');
+  const fullHeight = await page.evaluate(() => navigator.standalone ? screen.height : innerHeight);
+  const bottom = locator => locator.evaluate(el => Math.round(el.getBoundingClientRect().bottom));
+  await expect.poll(() => bottom(nav)).toBe(fullHeight);
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::after').backgroundImage)).toBe('none');
   await items.evaluate(el => { el.scrollTop = el.scrollHeight; });
   await expect(row).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
@@ -254,6 +272,7 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   const composer = page.locator('.chat-composer');
   const header = page.locator('.chat-header');
   await expect(header).toHaveCSS('padding-top', '67px');
+  await expect.poll(() => bottom(composer)).toBe(fullHeight);
   await expect(composer).toHaveCSS('padding-bottom', '34px');
   const draft = page.getByPlaceholder('Write a message...');
   await draft.fill('Unsent draft');
@@ -272,13 +291,13 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
   await draft.blur();
   await page.evaluate(() => {
     Object.defineProperties(window.visualViewport, {
-      height: { configurable: true, value: window.innerHeight - 59 },
+      height: { configurable: true, value: navigator.standalone ? screen.height - 59 : window.innerHeight - 59 },
       offsetTop: { configurable: true, value: 0 },
     });
     window.visualViewport.dispatchEvent(new Event('resize'));
   });
   await expect(composer).toHaveCSS('padding-bottom', '34px');
-  await expect.poll(() => composer.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(1);
+  await expect.poll(() => bottom(composer)).toBe(fullHeight);
   await expect.poll(() => header.evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(0);
   // A second dismissal may finish without WebKit sending the last resize.
   await draft.focus();
@@ -293,7 +312,7 @@ test('standalone: safe areas, independent list scroll and keyboard recovery', as
     delete window.visualViewport.offsetTop;
   });
   await expect(composer).toHaveCSS('padding-bottom', '34px');
-  await expect.poll(() => composer.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(1);
+  await expect.poll(() => bottom(composer)).toBe(fullHeight);
   await expect(draft).toHaveValue('Unsent draft');
   await page.getByRole('button', { name: 'Back to conversations' }).tap();
   await expect(row).toBeInViewport();

@@ -11,16 +11,13 @@
   }
   [data-standalone] .chat-app-shell {
     position: fixed;
-    /* WebKit may keep reporting a shorter visual viewport after dismissal. */
-    inset: 0;
-    height: auto;
+    /* A fixed bottom edge can stop at WebKit's shortened layout viewport. */
+    inset: var(--app-viewport-top, 0px) 0 auto;
+    height: var(--app-viewport-height, 100dvh);
     min-height: 0;
     --nav-bottom: max(8px, var(--pwa-bottom));
   }
-  [data-standalone][data-pwa-keyboard] .chat-app-shell {
-    inset: var(--app-viewport-top, 0px) 0 auto;
-    height: var(--app-viewport-height, 100dvh);
-  }
+  [data-standalone] .chat-app-shell::before { position: absolute; }
   /* Apply the keyboard offset only once, at the shell. */
   [data-standalone] .chat-workspace,
   [data-standalone] .chat-mobile-conversation,
@@ -56,17 +53,5 @@
   [data-standalone] .chat-info-drawer { padding-bottom: var(--pwa-bottom); }
   [data-standalone] .notifications-popover > div {
     max-height: calc(var(--app-viewport-height, 100dvh) - var(--pwa-top) - var(--pwa-bottom) - 92px);
-  }
-  /* iOS black-translucent uses light status icons even on pale chat themes. */
-  @supports (-webkit-touch-callout: none) {
-    [data-standalone] body::after {
-      content: "";
-      position: fixed;
-      inset: 0 0 auto;
-      height: var(--pwa-top);
-      pointer-events: none;
-      z-index: 9999;
-      background: linear-gradient(#0008 0%, #0007 60%, transparent);
-    }
   }
 }
